@@ -544,6 +544,52 @@
     .mode-btn { flex: none; min-height: 32px; padding: 5px 13px; font-size: 12.5px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
     .mode-btn svg { width: 14px; height: 14px; flex: none; }
   </style>
+
+  <style>
+    /* ============ THEME v7: ChatGPT-style light mode + animations ============ */
+    @keyframes raoFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes raoPop { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .msg-row { animation: raoFadeUp .38s cubic-bezier(.21,.8,.35,1) both; }
+    .welcome { animation: raoFadeUp .5s ease both; }
+    .image-wrap { animation: raoFadeUp .35s ease both; }
+    .image-result img { animation: raoFadeUp .45s ease both; }
+    .login-card { animation: raoPop .45s cubic-bezier(.21,.8,.35,1) both; }
+    .lightbox.open .lightbox-sheet { animation: raoFadeUp .3s ease both; }
+    .mode-btn, .icon-btn, .send-btn, .primary-btn, .download-btn { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease; }
+    .send-btn:hover:not(:disabled) { transform: scale(1.07); }
+    .primary-btn:hover, .download-btn:hover { transform: translateY(-1px); }
+    @media (prefers-reduced-motion: reduce) {
+      .msg-row, .welcome, .image-wrap, .image-result img, .login-card { animation: none; }
+    }
+    @media (prefers-color-scheme: light) {
+      body { background: #f7f7f5; }
+      .app { background: #ffffff; border-color: #eceee9; }
+      .topbar { background: #ffffff; border-bottom: 1px solid #e9ebe6; box-shadow: none; }
+      .topbar .monogram { background-color: #01411C !important; color: #ffffff; }
+      .brand h1 { color: #132a1a; }
+      .brand p { color: #71806f; }
+      .icon-btn { color: #44543f; }
+      .icon-btn:hover { background: rgba(1,65,28,0.07); }
+      .messages, .image-wrap { background-color: #ffffff; }
+      .msg-row.assistant .bubble { background: transparent; border-color: transparent; box-shadow: none; }
+      .msg-row.user .bubble { background: #e9f5ee; color: #14261a; border-color: transparent; box-shadow: none; }
+      .msg-row.user .avatar { background: #e9f5ee; color: #01411C; box-shadow: none; }
+      .composer { background: #ffffff; border-top: none; }
+      .composer-inner { background: #ffffff; border: 1px solid #e4e7e1; border-radius: 26px; box-shadow: 0 14px 34px rgba(23,43,28,0.10); }
+      .composer-inner:focus-within { border-color: #bcd8c2; box-shadow: 0 14px 34px rgba(23,43,28,0.10), 0 0 0 3px rgba(10,122,61,0.14); }
+      .send-btn { background: #01411C; border-bottom: none; box-shadow: none; }
+      .chips { display: grid; grid-template-columns: 1fr; gap: 10px; max-width: 560px; margin: 0 auto; }
+      .chip { background: #ffffff; border: 1px solid #e6e9e3; border-radius: 16px; padding: 13px 15px; text-align: left; font-size: 14px; color: #243528; box-shadow: 0 2px 8px rgba(23,43,28,0.05); }
+      .chip:hover { transform: translateY(-2px); border-color: #a9cbb2; box-shadow: 0 10px 22px rgba(23,43,28,0.10); }
+      .mode-btn { background: #f4f5f2; border-color: #e6e9e3; color: #5c6b5e; }
+      .mode-btn.active { background: #01411C; color: #ffffff; border-color: #01411C; }
+      .login-gate { background: linear-gradient(165deg, #f2f6f1 0%, #ffffff 72%); }
+      .welcome h2 { color: #132a1a; }
+    }
+    @media (prefers-color-scheme: light) and (min-width: 700px) {
+      .chips { grid-template-columns: 1fr 1fr; max-width: 720px; }
+    }
+  </style>
 </head>
   <body>
     <div class="app">
