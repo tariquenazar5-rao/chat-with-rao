@@ -503,6 +503,19 @@
       .lightbox-sheet { flex: none; width: min(58vw, 940px); height: 100%; background: #101613; box-shadow: -18px 0 50px rgba(0,0,0,0.45); }
     }
   </style>
+
+  <style>
+    /* ============ LAYOUT v5: slim header, online status, full-width desktop header ============ */
+    .topbar { padding-top: 6px; padding-bottom: 6px; }
+    .topbar .monogram { width: 24px; height: 24px; border-radius: 7px; }
+    .dot.off { background: #f87171; }
+    .dot.busy { animation: raoPulse 1s ease-in-out infinite; }
+    @keyframes raoPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @media (min-width: 1200px) {
+      .app { max-width: none; border-left: none; border-right: none; box-shadow: none; }
+      .topbar { padding-left: 22px; padding-right: 22px; }
+    }
+  </style>
 </head>
   <body>
     <div class="app">
@@ -510,7 +523,7 @@
         <div class="monogram" aria-hidden="true">R</div>
         <div class="brand">
           <h1>Chat With Rao</h1>
-          <p><span class="dot" id="statusDot"></span><span id="statusText">API key darj karein</span></p>
+          <p><span class="dot on" id="statusDot"></span><span id="statusText">Online</span></p>
         </div>
         <div class="top-actions">
           <button class="icon-btn" id="newChatBtn" type="button" aria-label="Nayi chat" title="Nayi chat">
@@ -711,8 +724,23 @@
 
         /* ---------------- helpers ---------------- */
         function setStatus(text, on) {
-          statusText.textContent = text;
-          statusDot.className = "dot" + (on ? " on" : "");
+          if (!navigator.onLine) {
+            statusText.textContent = "Offline";
+            statusDot.className = "dot off";
+            return;
+          }
+          var busy = /likha ja raha|ban rahi|bhej raha|ho raha|jari/i.test(text || "");
+          statusText.textContent = busy ? "Working..." : "Online";
+          statusDot.className = "dot on" + (busy ? " busy" : "");
+        }
+        window.addEventListener("online", function () { setStatus("", true); });
+        window.addEventListener("offline", function () {
+          statusText.textContent = "Offline";
+          statusDot.className = "dot off";
+        });
+        if (!navigator.onLine) {
+          statusText.textContent = "Offline";
+          statusDot.className = "dot off";
         }
         function showSetupError(msg) {
           setupError.textContent = msg;
