@@ -614,7 +614,7 @@
               <div class="error-box" id="imageError" role="alert"></div>
               <button class="primary-btn" id="generateImageBtn" type="button">Tasveer Banayein</button>
               <div class="image-result" id="imageResult"></div>
-              <p class="image-note">Tasveer Google ke image model se banti hai aur save nahi hoti — pasand aaye to download kar lein. Agar quota ka error aaye to apni API key ka quota ya billing check karein.</p>
+              <p class="image-note">Tasveer yahin banti hai aur save nahi hoti — pasand aaye to download kar lein.</p>
             </section>
           </div>
         </div>
@@ -754,17 +754,17 @@
         /* ---------------- key handling ---------------- */
         function friendlyError(status, apiMessage) {
           if (status === 400 && /api key/i.test(apiMessage || ""))
-            return "API key ghalat lagti hai. Key dobara check karke darj karein.";
-          if (status === 400) return "Request mein masla hai: " + (apiMessage || "bad request");
+            return "Request qabool nahi hui. Dobara koshish karein.";
+          if (status === 400) return "Request samajh nahi aayi. Dobara koshish karein.";
           if (status === 401 || status === 403)
-            return "Key qabool nahi hui. AI Studio mein key check karein — ho sakta hai key band ya restricted ho.";
+            return "Abhi service dastiyab nahi. Kuch dair baad dobara koshish karein.";
           if (status === 404)
-            return "Model nahi mila. Settings mein model ka naam check karein.";
+            return "Ye sahulat abhi dastiyab nahi. Kuch dair baad dobara koshish karein.";
           if (status === 429)
-            return "Muft quota khatam ho gaya hai ya bohat zyada requests ho gayi hain. Kuch dair baad dobara koshish karein.";
+            return "Quota full hai. Kuch dair baad dobara koshish karein.";
           if (status >= 500)
-            return "Google ki taraf se masla hai. Kuch dair baad dobara koshish karein.";
-          return apiMessage || "Kuch masla ho gaya. Dobara koshish karein.";
+            return "Abhi jawab nahi mil saka. Kuch dair baad dobara koshish karein.";
+          return "Kuch masla ho gaya. Dobara koshish karein.";
         }
 
         function verifyKey(key) {
@@ -1150,7 +1150,7 @@
               if (!res.ok) {
                 var msg = data && data.error && data.error.message;
                 if (res.status === 429)
-                  throw new Error("Image ka muft quota khatam hai ya is key par image generation ki ijazat nahi. AI Studio mein apni key ka quota ya billing check karein, phir dobara koshish karein.");
+                  throw new Error("Quota full hai. Kuch dair baad dobara koshish karein.");
                 throw new Error(friendlyError(res.status, msg));
               }
               return data;
