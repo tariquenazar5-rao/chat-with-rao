@@ -533,11 +533,22 @@
     .login-btn:active { transform: scale(0.99); }
     .secure-line { margin: 14px 0 2px; font-size: 12px; color: #7b8a7e; display: flex; align-items: center; justify-content: center; gap: 5px; }
   </style>
+
+  <style>
+    /* ============ LAYOUT v6: real crescent-star monogram, tiny mode buttons ============ */
+    .monogram { background-image: none !important; background-color: #01411C !important; color: #ffffff; display: flex; align-items: center; justify-content: center; }
+    .monogram svg { width: 70%; height: 70%; display: block; }
+    .welcome .monogram, .image-intro .monogram { color: #ffffff; }
+    .topbar .monogram { background-color: #ffffff !important; color: #01411C; }
+    .mode-bar { justify-content: flex-start; gap: 6px; padding: 8px 16px 0; }
+    .mode-btn { flex: none; min-height: 32px; padding: 5px 13px; font-size: 12.5px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
+    .mode-btn svg { width: 14px; height: 14px; flex: none; }
+  </style>
 </head>
   <body>
     <div class="app">
       <header class="topbar">
-        <div class="monogram" aria-hidden="true">R</div>
+        <div class="monogram" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill="currentColor" fill-rule="evenodd" d="M12,50 A34,34 0 1,0 80,50 A34,34 0 1,0 12,50 Z M36,38 A27,27 0 1,0 90,38 A27,27 0 1,0 36,38 Z"/><polygon fill="currentColor" points="67,24 69.5,31.5 77.5,31.7 71.2,36.6 73.4,44.2 67,39.6 60.6,44.2 62.8,36.6 56.5,31.7 64.5,31.5"/></svg></div>
         <div class="brand">
           <h1>Chat With Rao</h1>
           <p><span class="dot on" id="statusDot"></span><span id="statusText">Online</span></p>
@@ -588,7 +599,7 @@
       <div class="chat-wrap" id="chatWrap">
         <div class="messages" id="messages">
           <div class="welcome" id="welcome">
-            <div class="monogram" aria-hidden="true">R</div>
+            <div class="monogram" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill="currentColor" fill-rule="evenodd" d="M12,50 A34,34 0 1,0 80,50 A34,34 0 1,0 12,50 Z M36,38 A27,27 0 1,0 90,38 A27,27 0 1,0 36,38 Z"/><polygon fill="currentColor" points="67,24 69.5,31.5 77.5,31.7 71.2,36.6 73.4,44.2 67,39.6 60.6,44.2 62.8,36.6 56.5,31.7 64.5,31.5"/></svg></div>
             <h2>Kya poochna chahenge?</h2>
             <p class="intro-line">Rao Tarique Nazar ka banaya hua ek AI assistant hoon.</p>
             <div class="can-do">
@@ -597,7 +608,7 @@
                 <li>Roman Urdu, Urdu ya English mein sawalon ke jawab</li>
                 <li>Kahani, khat, darkhwast aur karobari mashware likhna</li>
                 <li>Mobile, computer aur rozmarra ke masail mein rehnumai</li>
-                <li>Tasveer banana — upar “Tasveer Banayein” dabayein</li>
+                <li>Tasveer banana — neeche PIC wala button dabayein</li>
               </ul>
             </div>
             <div class="chips" id="chips">
@@ -610,8 +621,8 @@
           </div>
         </div>
         <div class="mode-bar" role="tablist" aria-label="Mode chunein">
-          <button class="mode-btn active" id="modeChatBtn" type="button" role="tab" aria-selected="true">Chat</button>
-          <button class="mode-btn" id="modeImageBtn" type="button" role="tab" aria-selected="false">Tasveer Banayein</button>
+          <button class="mode-btn active" id="modeChatBtn" type="button" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>Chat</button>
+          <button class="mode-btn" id="modeImageBtn" type="button" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 4-4 5 4"/></svg>PIC</button>
         </div>
         <div class="composer" id="composer">
           <div class="composer-inner">
@@ -629,7 +640,7 @@
         <div class="image-wrap" id="imageWrap" hidden>
           <div class="image-inner">
             <div class="image-intro">
-              <div class="monogram" aria-hidden="true">R</div>
+              <div class="monogram" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill="currentColor" fill-rule="evenodd" d="M12,50 A34,34 0 1,0 80,50 A34,34 0 1,0 12,50 Z M36,38 A27,27 0 1,0 90,38 A27,27 0 1,0 36,38 Z"/><polygon fill="currentColor" points="67,24 69.5,31.5 77.5,31.7 71.2,36.6 73.4,44.2 67,39.6 60.6,44.2 62.8,36.6 56.5,31.7 64.5,31.5"/></svg></div>
               <h2>Tasveer Banayein</h2>
               <p class="intro-line">Rao Tarique Nazar ka banaya hua ek AI assistant hoon.</p>
               <div class="can-do">
