@@ -341,26 +341,31 @@
       footer strong { color: var(--gold); }
     </style>
   
+    
+  
     <style>
-      /* ===== PREMIUM THEME v2 ===== */
+      /* ===== PAKISTANI THEME v3 ===== */
+      :root {
+        --bg: #eef5ef; --navy: #01411c; --gold: #0a7a3d; --gold-bright: #0a7a3d; --gold-soft: #dff0e3; --line: #cfe0d1;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --navy: #01300f; --gold: #3ecf74; --gold-bright: #3ecf74; }
+      }
       body {
         background:
-          radial-gradient(900px 480px at 50% -120px, rgba(201,162,39,0.18), rgba(201,162,39,0) 60%),
-          radial-gradient(1200px 700px at 50% 115%, rgba(26,58,115,0.22), rgba(26,58,115,0) 60%),
+          url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cdefs%3E%3Cmask%20id%3D%27m%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20fill%3D%27white%27%2F%3E%3Ccircle%20cx%3D%2764%27%20cy%3D%2740%27%20r%3D%2729%27%20fill%3D%27black%27%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2747%27%20cy%3D%2750%27%20r%3D%2737%27%20fill%3D%27%252301411C%27%20fill-opacity%3D%270.07%27%20mask%3D%27url%28%23m%29%27%2F%3E%3Cpolygon%20points%3D%2768%2C25%2070.6%2C32.4%2078.5%2C32.6%2072.2%2C37.4%2074.5%2C44.9%2068%2C40.4%2061.5%2C44.9%2063.8%2C37.4%2057.5%2C32.6%2065.4%2C32.4%27%20fill%3D%27%252301411C%27%20fill-opacity%3D%270.07%27%2F%3E%3C%2Fsvg%3E") center 42% / min(320px, 72vw) no-repeat fixed,
+          radial-gradient(900px 480px at 50% -120px, rgba(1,65,28,0.16), rgba(1,65,28,0) 60%),
+          radial-gradient(1200px 700px at 50% 115%, rgba(10,107,50,0.18), rgba(10,107,50,0) 60%),
           var(--bg);
       }
-      .panel {
-        box-shadow: 0 16px 38px rgba(16,35,63,0.12);
-        border: 1px solid rgba(201,162,39,0.35);
-      }
-      .chip { box-shadow: 0 3px 10px rgba(16,35,63,0.08); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
-      .chip:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(16,35,63,0.12); border-color: var(--gold-bright); }
+      .panel { box-shadow: 0 16px 38px rgba(1,65,28,0.12); border: 1px solid rgba(1,65,28,0.30); }
+      .chip { box-shadow: 0 3px 10px rgba(1,65,28,0.08); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+      .chip:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(1,65,28,0.12); border-color: var(--gold-bright); }
       .generate-btn, .ask-btn {
-        background: linear-gradient(135deg, #1a3a73, var(--navy));
-        box-shadow: 0 6px 16px rgba(16,35,63,0.25);
-        border-bottom: 3px solid var(--gold-bright);
+        background: linear-gradient(135deg, #0a6b32, var(--navy));
+        box-shadow: 0 6px 16px rgba(1,65,28,0.25);
+        border-bottom: 3px solid rgba(255,255,255,0.85);
       }
-      .brand h1, .brand .title { letter-spacing: 0.3px; }
     </style>
   </head>
   <body>
