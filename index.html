@@ -402,6 +402,52 @@
       .status-line.ok { color: var(--ok); }
       .status-line.bad { color: var(--danger); }
     </style>
+  
+    <style>
+      /* ===== PREMIUM THEME v2 ===== */
+      body {
+        background:
+          radial-gradient(900px 480px at 50% -120px, rgba(201,154,46,0.20), rgba(201,154,46,0) 60%),
+          radial-gradient(1200px 700px at 50% 115%, rgba(26,58,115,0.25), rgba(26,58,115,0) 60%),
+          var(--bg);
+      }
+      .app {
+        background:
+          radial-gradient(rgba(16,38,77,0.05) 1px, transparent 1.1px) 0 0 / 22px 22px,
+          linear-gradient(180deg, rgba(201,154,46,0.06), rgba(201,154,46,0) 260px),
+          var(--panel-2);
+        box-shadow: 0 24px 60px rgba(6,13,28,0.28);
+      }
+      .topbar {
+        background: linear-gradient(120deg, #0a1a36 0%, var(--navy) 45%, var(--navy-2) 100%);
+        box-shadow: 0 6px 18px rgba(6,13,28,0.25);
+        padding-top: 14px; padding-bottom: 14px;
+      }
+      .monogram {
+        background: linear-gradient(145deg, #f0d089, var(--gold) 55%, #a87f22);
+        color: #10264d;
+        border: 1px solid rgba(255,255,255,0.35);
+        box-shadow: 0 4px 14px rgba(201,154,46,0.45), inset 0 1px 0 rgba(255,255,255,0.55);
+        border-radius: 14px;
+      }
+      .brand h1 { letter-spacing: 0.3px; }
+      .brand p { color: #dcc98f; }
+      .welcome .monogram, .image-intro .monogram {
+        background: linear-gradient(145deg, #f0d089, var(--gold) 55%, #a87f22);
+        color: #10264d;
+        box-shadow: 0 10px 26px rgba(201,154,46,0.35);
+      }
+      .chip { box-shadow: 0 3px 10px rgba(16,38,77,0.08); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+      .chip:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(16,38,77,0.12); }
+      .msg-row.assistant .bubble { box-shadow: 0 4px 14px rgba(16,38,77,0.07); border-radius: 18px; border-top-left-radius: 6px; }
+      .msg-row.user .bubble { background: linear-gradient(135deg, var(--navy-2), var(--navy)); box-shadow: 0 4px 14px rgba(16,38,77,0.18); border-radius: 18px; border-top-right-radius: 6px; }
+      .composer-inner { box-shadow: 0 10px 26px rgba(16,38,77,0.12); border-radius: 22px; }
+      .composer-inner:focus-within { box-shadow: 0 10px 26px rgba(16,38,77,0.12), 0 0 0 3px rgba(201,154,46,0.25); }
+      .send-btn, .primary-btn, .download-btn { background: linear-gradient(135deg, var(--navy-2), var(--navy)); box-shadow: 0 6px 16px rgba(16,38,77,0.25); }
+      .mode-btn.active { background: linear-gradient(135deg, var(--navy-2), var(--navy)); box-shadow: 0 6px 16px rgba(16,38,77,0.22); }
+      .image-card, .setup { box-shadow: 0 16px 38px rgba(16,38,77,0.12); border-color: rgba(201,154,46,0.35); }
+      .avatar { background: linear-gradient(145deg, var(--navy-2), var(--navy)); box-shadow: 0 3px 8px rgba(16,38,77,0.25); }
+    </style>
   </head>
   <body>
     <div class="app">
