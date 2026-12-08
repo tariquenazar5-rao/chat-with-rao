@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="ur">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Image Generation Demo — Link Version</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #edf0f5;
+        --surface: #ffffff;
+        --surface-2: #f4f6fa;
+        --ink: #14243e;
+        --muted: #5b6b82;
+        --navy: #10233f;
+        --gold: #a97c0a;
+        --gold-bright: #c9a227;
+        --gold-soft: #f7ecd0;
+        --line: #d8dfea;
+        --danger: #b3261e;
+        --danger-bg: #fdecea;
+        --ok: #146c43;
+        --ok-bg: #e6f4ec;
+        --btn-ink: #1a1405;
+        --shadow: 0 18px 44px rgba(16, 35, 63, 0.12);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #071426;
+          --surface: #0e213d;
+          --surface-2: #12294b;
+          --ink: #f2ecdc;
+          --muted: #aebbd2;
+          --navy: #dbe6f7;
+          --gold: #e3b93e;
+          --gold-bright: #e3b93e;
+          --gold-soft: #2a2a14;
+          --line: #24406b;
+          --danger: #ffb4ab;
+          --danger-bg: #3a1714;
+          --ok: #8fd6ae;
+          --ok-bg: #123325;
+          --btn-ink: #1a1405;
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { animation: none !important; transition: none !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input, textarea, summary { font: inherit; }
+      button { cursor: pointer; min-height: 44px; }
+      button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible {
+        outline: 3px solid var(--gold-bright);
+        outline-offset: 2px;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 56px; }
+
+      /* ---------- Intro ---------- */
+      .intro {
+        background: var(--navy);
+        color: #f2ecdc;
+        border-radius: 24px;
+        padding: 34px 30px 28px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+      @media (prefers-color-scheme: dark) {
+        .intro { background: #0a1c36; border: 1px solid var(--line); }
+      }
+      .intro::after {
+        content: "";
+        position: absolute;
+        right: -70px; top: -70px;
+        width: 230px; height: 230px;
+        border-radius: 50%;
+        border: 2px solid rgba(201, 162, 39, 0.45);
+        box-shadow: 0 0 0 26px rgba(201, 162, 39, 0.08), 0 0 0 58px rgba(201, 162, 39, 0.05);
+        pointer-events: none;
+      }
+      .intro .brand {
+        margin: 0 0 10px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: var(--gold-bright);
+        font-size: 0.95rem;
+      }
+      .intro h1 {
+        margin: 0;
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(1.7rem, 4.6vw, 2.6rem);
+        line-height: 1.22;
+        max-width: 22ch;
+        position: relative;
+        z-index: 1;
+      }
+      .intro .sub {
+        margin: 14px 0 0;
+        color: #cdd9ec;
+        max-width: 62ch;
+        position: relative;
+        z-index: 1;
+      }
+      .intro .ask-btn {
+        margin-top: 20px;
+        position: relative;
+        z-index: 1;
+        background: transparent;
+        color: #f2ecdc;
+        border: 1.5px solid var(--gold-bright);
+        border-radius: 999px;
+        padding: 10px 20px;
+        font-weight: 700;
+      }
+      .intro .ask-btn:hover { background: rgba(201, 162, 39, 0.16); }
+
+      .capabilities {
+        margin-top: 18px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px 24px;
+        box-shadow: var(--shadow);
+      }
+      .capabilities h2 { margin: 0 0 6px; font-size: 1.25rem; }
+      .capabilities .lead { margin: 0 0 14px; color: var(--muted); }
+      .cap-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px 26px;
+        margin: 0; padding: 0; list-style: none;
+      }
+      .cap-grid li { display: flex; gap: 10px; align-items: flex-start; }
+      .cap-grid .dot {
+        flex: 0 0 auto;
+        width: 22px; height: 22px;
+        margin-top: 2px;
+        border-radius: 50%;
+        background: var(--gold-soft);
+        color: var(--gold);
+        display: grid; place-items: center;
+      }
+      .cap-grid .dot svg { width: 13px; height: 13px; }
+      .cap-grid strong { display: block; }
+      .cap-grid span { color: var(--muted); font-size: 0.94rem; }
+
+      /* ---------- Layout ---------- */
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        gap: 20px;
+        margin-top: 20px;
+        align-items: start;
+      }
+      @media (max-width: 860px) {
+        .layout { grid-template-columns: minmax(0, 1fr); }
+        .intro { padding: 26px 20px 22px; }
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+      .panel h2 { margin: 0 0 4px; font-size: 1.2rem; }
+      .panel .hint { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; }
+      label.field-label { display: block; font-weight: 700; margin: 18px 0 8px; }
+      label.field-label:first-of-type { margin-top: 0; }
+      .key-row { display: flex; gap: 8px; }
+      .key-row input {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 48px;
+        padding: 10px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+      .key-row input[aria-invalid="true"] { border-color: var(--danger); }
+      .ghost-btn {
+        flex: 0 0 auto;
+        background: var(--surface-2);
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 16px;
+        font-weight: 700;
+      }
+      .ghost-btn:hover { border-color: var(--gold-bright); }
+      .key-note { margin: 8px 0 0; font-size: 0.9rem; color: var(--muted); }
+      details.key-help { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+      details.key-help summary { cursor: pointer; font-weight: 700; padding: 8px 0; min-height: 44px; display: flex; align-items: center; }
+      details.key-help ol { margin: 6px 0 4px; padding-left: 22px; color: var(--muted); }
+      details.key-help li { margin: 5px 0; }
+      details.key-help a { color: var(--gold); font-weight: 700; overflow-wrap: anywhere; }
+
+      textarea {
+        width: 100%;
+        min-height: 118px;
+        resize: vertical;
+        padding: 12px 14px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+      textarea[aria-invalid="true"] { border-color: var(--danger); }
+      .char-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 0.88rem; color: var(--muted); }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        background: var(--surface-2);
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .chip:hover { border-color: var(--gold-bright); }
+      .chip[aria-pressed="true"] {
+        background: var(--gold-soft);
+        border-color: var(--gold-bright);
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1px var(--gold-bright);
+      }
+      .chip .ratio-box { border: 1.5px solid currentColor; border-radius: 3px; display: inline-block; opacity: 0.75; }
+
+      .presets { margin-top: 18px; }
+      .presets p { margin: 0 0 8px; font-weight: 700; }
+      .preset-list { display: flex; flex-direction: column; gap: 8px; }
+      .preset {
+        text-align: left;
+        background: var(--surface-2);
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+        line-height: 1.45;
+      }
+      .preset:hover { border-color: var(--gold-bright); }
+
+      .generate-row { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+      .generate-btn {
+        flex: 1 1 200px;
+        background: var(--gold-bright);
+        color: var(--btn-ink);
+        border: none;
+        border-radius: 14px;
+        padding: 14px 22px;
+        font-weight: 800;
+        font-size: 1.05rem;
+        min-height: 54px;
+      }
+      .generate-btn:hover:not(:disabled) { filter: brightness(1.06); }
+      .generate-btn:disabled { opacity: 0.55; cursor: wait; }
+      .cancel-btn {
+        background: transparent;
+        color: var(--danger);
+        border: 1.5px solid var(--danger);
+        border-radius: 14px;
+        padding: 12px 20px;
+        font-weight: 700;
+        min-height: 54px;
+      }
+      .status { margin-top: 14px; border-radius: 12px; padding: 12px 14px; display: none; }
+      .status.show { display: block; }
+      .status.info { background: var(--gold-soft); color: var(--ink); }
+      .status.error { background: var(--danger-bg); color: var(--danger); }
+      .status.ok { background: var(--ok-bg); color: var(--ok); }
+      .spinner {
+        display: inline-block;
+        width: 16px; height: 16px;
+        margin-right: 8px;
+        vertical-align: -3px;
+        border-radius: 50%;
+        border: 2.5px solid var(--gold-bright);
+        border-top-color: transparent;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* ---------- Gallery ---------- */
+      .gallery-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+      .gallery-head .count { color: var(--muted); font-size: 0.92rem; }
+      .empty {
+        margin-top: 16px;
+        border: 2px dashed var(--line);
+        border-radius: 16px;
+        padding: 40px 22px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .empty svg { width: 52px; height: 52px; color: var(--gold); opacity: 0.85; }
+      .empty p { margin: 12px auto 0; max-width: 38ch; }
+      .gallery { display: grid; gap: 18px; margin-top: 16px; }
+      .result { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface-2); }
+      .result img { display: block; width: 100%; height: auto; }
+      .result-body { padding: 14px 16px 16px; }
+      .result-body .prompt-text { margin: 0; overflow-wrap: anywhere; }
+      .result-body .meta { margin: 6px 0 0; color: var(--muted); font-size: 0.88rem; }
+      .result-body .model-text { margin: 8px 0 0; color: var(--muted); font-size: 0.94rem; overflow-wrap: anywhere; }
+      .result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .result-actions a, .result-actions button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 0.95rem;
+      }
+      .download-btn { background: var(--gold-bright); color: var(--btn-ink); border: none; }
+      .small-btn { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); }
+      .small-btn:hover { border-color: var(--gold-bright); }
+      .small-btn.danger { color: var(--danger); }
+
+      footer { margin-top: 26px; text-align: center; color: var(--muted); font-size: 0.92rem; }
+      footer strong { color: var(--gold); }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="intro" aria-labelledby="intro-heading">
+        <p class="brand">Chat With Rao — Image Generation</p>
+        <h1 id="intro-heading">Rao Tarique Nazar ka banaya hua ek AI assistant hoon.</h1>
+        <p class="sub">
+          Yahan aap sirf tafseel likhein, main usi waqt aap ke liye tasveer bana dunga.
+          Tafseel Urdu, Roman Urdu ya English — jis zaban mein chahein likh sakte hain.
+        </p>
+        <button type="button" class="ask-btn" id="ask-capabilities">Aap mere liye kya kar sakte hain?</button>
+      </section>
+
+      <section class="capabilities" id="capabilities" aria-labelledby="cap-heading">
+        <h2 id="cap-heading">Main aapke liye kya kar sakta hoon</h2>
+        <p class="lead">Rao Tarique Nazar ka banaya hua ek AI assistant hoon, aur yahan main aapke liye ye kar sakta hoon:</p>
+        <ul class="cap-grid">
+          <li>
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><strong>Tafseel se tasveer banana</strong><span>Jo manzar zehan mein hai, wo likhein — tasveer ban jayegi.</span></div>
+          </li>
+          <li>
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><strong>Har style mein</strong><span>Photo jaisi, painting, poster, cartoon ya product shot.</span></div>
+          </li>
+          <li>
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><strong>Har size mein</strong><span>Square, Width (16:9) ya Length (9:16) — jaisa chahein.</span></div>
+          </li>
+          <li>
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><strong>Download karna</strong><span>Bani hui har tasveer ek click mein apne phone ya computer mein save karein.</span></div>
+          </li>
+          <li>
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><strong>Apni zaban mein</strong><span>Urdu, Roman Urdu ya English — teeno mein tafseel chalegi.</span></div>
+          </li>
+          <li>
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div><strong>Dobara banana</strong><span>Pasand na aaye to tafseel badal kar phir se bana lein, jitni baar chahein.</span></div>
+          </li>
+        </ul>
+      </section>
+
+      <div class="layout">
+        <section class="panel" aria-labelledby="make-heading">
+          <h2 id="make-heading">Tasveer banayein</h2>
+          <p class="hint">Pehle apni Gemini API key darj karein, phir tafseel likh kar button dabayein.</p>
+
+          <label class="field-label" for="api-key">Gemini API key</label>
+          <div class="key-row">
+            <input id="api-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   placeholder="Apni API key yahan paste karein" />
+            <button type="button" class="ghost-btn" id="toggle-key" aria-pressed="false">Dikhayein</button>
+            <button type="button" class="ghost-btn" id="clear-key">Saaf karein</button>
+          </div>
+          <p class="key-note">
+            Key sirf isi page ke session mein rehti hai — page band ya refresh karne par dobara darj karni hogi.
+            Ye kahin save nahi hoti aur Google ke ilawa kahin nahi bheji jati.
+          </p>
+          <details class="key-help">
+            <summary>API key kahan se milegi?</summary>
+            <ol>
+              <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> kholein aur apne Google account se sign in karein.</li>
+              <li><strong>Create API key</strong> par click karein.</li>
+              <li>Project pooche to <strong>Default Gemini Project</strong> select karein.</li>
+              <li>Bani hui key copy karke upar wale khane mein paste kar dein.</li>
+            </ol>
+            <p class="key-note">
+              Note: tasveer banane par Google ki taraf se quota ya billing ki shart lag sakti hai.
+              Agar quota wala error aaye to AI Studio mein apne account ki limit check karein.
+            </p>
+          </details>
+
+          <label class="field-label" for="prompt">Tasveer ki tafseel</label>
+          <textarea id="prompt" maxlength="2000" placeholder="Masalan: Shaam ke waqt ek chhoti si gali, garam peeli roshni, chai ka dhaba, log baithe chai pee rahe hain…"></textarea>
+          <div class="char-row">
+            <span>Zyada tafseel = behtar tasveer</span>
+            <span id="char-count">0 / 2000</span>
+          </div>
+
+          <span class="field-label" id="style-label">Style</span>
+          <div class="chips" role="group" aria-labelledby="style-label" id="style-chips">
+            <button type="button" class="chip" data-style="photo" aria-pressed="true">Photo jaisi</button>
+            <button type="button" class="chip" data-style="painting" aria-pressed="false">Painting</button>
+            <button type="button" class="chip" data-style="poster" aria-pressed="false">Poster</button>
+            <button type="button" class="chip" data-style="cartoon" aria-pressed="false">Cartoon</button>
+            <button type="button" class="chip" data-style="product" aria-pressed="false">Product shot</button>
+          </div>
+
+          <span class="field-label" id="size-label">Size</span>
+          <div class="chips" role="group" aria-labelledby="size-label" id="size-chips">
+            <button type="button" class="chip" data-size="1:1" aria-pressed="true"><span class="ratio-box" style="width:15px;height:15px"></span>Square 1:1</button>
+            <button type="button" class="chip" data-size="16:9" aria-pressed="false"><span class="ratio-box" style="width:22px;height:13px"></span>Width 16:9</button>
+            <button type="button" class="chip" data-size="9:16" aria-pressed="false"><span class="ratio-box" style="width:12px;height:21px"></span>Length 9:16</button>
+            <button type="button" class="chip" data-size="4:3" aria-pressed="false"><span class="ratio-box" style="width:20px;height:15px"></span>4:3</button>
+            <button type="button" class="chip" data-size="3:4" aria-pressed="false"><span class="ratio-box" style="width:15px;height:20px"></span>3:4</button>
+          </div>
+
+          <div class="presets">
+            <p>Tayyar misalein — click karein, tafseel bhar jayegi:</p>
+            <div class="preset-list" id="preset-list">
+              <button type="button" class="preset">Ek luxury perfume ki bottle, kaale pathar par rakhi hui, peeche sunahri roshni, dhundla sa background — bilkul advertisement jaisi product photo</button>
+              <button type="button" class="preset">Paharon mein subah ka manzar, neeli jheel ke kinare lakdi ka chhota sa ghar, barf wali chotiyan aur halki dhund</button>
+              <button type="button" class="preset">Bachon ke liye rang-biranga cartoon poster: ek pyara sa khargosh aur titliyan, phoolon wala bagh, khush rang</button>
+              <button type="button" class="preset">Purani haveli ka darwaza, nakashdaar lakdi, shaam ki garam roshni, saath mein mitti ke diye jal rahe hain</button>
+            </div>
+          </div>
+
+          <div class="generate-row">
+            <button type="button" class="generate-btn" id="generate">Tasveer banayein</button>
+            <button type="button" class="cancel-btn" id="cancel" hidden>Rokein</button>
+          </div>
+          <div class="status" id="status" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="gallery-heading">
+          <div class="gallery-head">
+            <h2 id="gallery-heading">Bani hui tasveerein</h2>
+            <span class="count" id="gallery-count"></span>
+          </div>
+          <div class="empty" id="gallery-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="9" cy="9" r="2"/>
+              <path d="m21 15-4.5-4.5L6 21"/>
+            </svg>
+            <p>Abhi koi tasveer nahi bani. Tafseel likh kar <strong>“Tasveer banayein”</strong> dabayein — tasveer yahan nazar aayegi aur download bhi ho sakegi.</p>
+          </div>
+          <div class="gallery" id="gallery"></div>
+        </section>
+      </div>
+
+      <footer>
+        <strong>Chat With Rao</strong> — Rao Tarique Nazar ka banaya hua ek AI assistant.
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var MODEL = "gemini-2.5-flash-image";
+        var ENDPOINT = "https://chat-with-rao.socialmart-pak.workers.dev/v1beta/models/" + MODEL + ":generateContent";
+
+        var STYLE_TEXT = {
+          photo: "Style: photorealistic, natural light, sharp detail, like a real photograph.",
+          painting: "Style: a rich oil painting with visible brush strokes and warm colours.",
+          poster: "Style: a bold, eye-catching poster design with strong composition.",
+          cartoon: "Style: a bright, friendly cartoon illustration with clean outlines.",
+          product: "Style: a premium product advertisement photo, studio lighting, clean background, product large and centred."
+        };
+        var STYLE_LABEL = {
+          photo: "Photo jaisi", painting: "Painting", poster: "Poster",
+          cartoon: "Cartoon", product: "Product shot"
+        };
+
+        var keyInput = document.getElementById("api-key");
+        keyInput.value = "rao-proxy";
+        var toggleKeyBtn = document.getElementById("toggle-key");
+        var clearKeyBtn = document.getElementById("clear-key");
+        var promptInput = document.getElementById("prompt");
+        var charCount = document.getElementById("char-count");
+        var generateBtn = document.getElementById("generate");
+        var cancelBtn = document.getElementById("cancel");
+        var statusBox = document.getElementById("status");
+        var gallery = document.getElementById("gallery");
+        var galleryEmpty = document.getElementById("gallery-empty");
+        var galleryCount = document.getElementById("gallery-count");
+
+        var selectedStyle = "photo";
+        var selectedSize = "1:1";
+        var imageCounter = 0;
+        var abortController = null;
+
+        function setStatus(kind, message, withSpinner) {
+          statusBox.className = "status show " + kind;
+          statusBox.textContent = "";
+          if (withSpinner) {
+            var spin = document.createElement("span");
+            spin.className = "spinner";
+            spin.setAttribute("aria-hidden", "true");
+            statusBox.appendChild(spin);
+          }
+          statusBox.appendChild(document.createTextNode(message));
+        }
+        function clearStatus() {
+          statusBox.className = "status";
+          statusBox.textContent = "";
+        }
+
+        /* Capability question scrolls to the answer */
+        document.getElementById("ask-capabilities").addEventListener("click", function () {
+          document.getElementById("capabilities").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        /* API key show / hide / clear (session only, never stored) */
+        toggleKeyBtn.addEventListener("click", function () {
+          var showing = keyInput.type === "text";
+          keyInput.type = showing ? "password" : "text";
+          toggleKeyBtn.textContent = showing ? "Dikhayein" : "Chhupayein";
+          toggleKeyBtn.setAttribute("aria-pressed", showing ? "false" : "true");
+        });
+        clearKeyBtn.addEventListener("click", function () {
+          keyInput.value = "";
+          keyInput.removeAttribute("aria-invalid");
+          keyInput.focus();
+        });
+        keyInput.addEventListener("input", function () {
+          keyInput.removeAttribute("aria-invalid");
+        });
+
+        /* Prompt counter */
+        promptInput.addEventListener("input", function () {
+          charCount.textContent = promptInput.value.length + " / 2000";
+          promptInput.removeAttribute("aria-invalid");
+        });
+
+        /* Chip groups */
+        function wireChips(containerId, attr, onPick) {
+          var container = document.getElementById(containerId);
+          container.addEventListener("click", function (event) {
+            var btn = event.target.closest(".chip");
+            if (!btn || !container.contains(btn)) return;
+            var chips = container.querySelectorAll(".chip");
+            for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", "false");
+            btn.setAttribute("aria-pressed", "true");
+            onPick(btn.getAttribute(attr));
+          });
+        }
+        wireChips("style-chips", "data-style", function (v) { selectedStyle = v; });
+        wireChips("size-chips", "data-size", function (v) { selectedSize = v; });
+
+        /* Presets fill the prompt */
+        document.getElementById("preset-list").addEventListener("click", function (event) {
+          var btn = event.target.closest(".preset");
+          if (!btn) return;
+          promptInput.value = btn.textContent.trim();
+          charCount.textContent = promptInput.value.length + " / 2000";
+          promptInput.removeAttribute("aria-invalid");
+          promptInput.focus();
+          clearStatus();
+        });
+
+        function updateGalleryHead() {
+          var n = gallery.children.length;
+          galleryEmpty.style.display = n === 0 ? "" : "none";
+          galleryCount.textContent = n === 0 ? "" : (n === 1 ? "1 tasveer" : n + " tasveerein");
+        }
+
+        function extensionFor(mime) {
+          if (mime === "image/jpeg") return "jpg";
+          if (mime === "image/webp") return "webp";
+          return "png";
+        }
+
+        function addResult(imageDataUrl, mime, promptText, modelText) {
+          imageCounter += 1;
+          var number = imageCounter;
+
+          var card = document.createElement("article");
+          card.className = "result";
+
+          var img = document.createElement("img");
+          img.src = imageDataUrl;
+          img.alt = "Bani hui tasveer: " + promptText;
+          card.appendChild(img);
+
+          var body = document.createElement("div");
+          body.className = "result-body";
+
+          var p = document.createElement("p");
+          p.className = "prompt-text";
+          p.textContent = promptText;
+          body.appendChild(p);
+
+          var meta = document.createElement("p");
+          meta.className = "meta";
+          meta.textContent = STYLE_LABEL[selectedStyle] + " · Size " + selectedSize;
+          body.appendChild(meta);
+
+          if (modelText) {
+            var mt = document.createElement("p");
+            mt.className = "model-text";
+            mt.textContent = modelText;
+            body.appendChild(mt);
+          }
+
+          var actions = document.createElement("div");
+          actions.className = "result-actions";
+
+          var download = document.createElement("a");
+          download.className = "download-btn";
+          download.href = imageDataUrl;
+          download.download = "chat-with-rao-image-" + number + "." + extensionFor(mime);
+          download.textContent = "Download karein";
+          actions.appendChild(download);
+
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "small-btn";
+          copyBtn.textContent = "Tafseel copy karein";
+          copyBtn.addEventListener("click", function () {
+            copyText(promptText, copyBtn);
+          });
+          actions.appendChild(copyBtn);
+
+          var reuseBtn = document.createElement("button");
+          reuseBtn.type = "button";
+          reuseBtn.className = "small-btn";
+          reuseBtn.textContent = "Yehi tafseel dobara";
+          reuseBtn.addEventListener("click", function () {
+            promptInput.value = promptText;
+            charCount.textContent = promptInput.value.length + " / 2000";
+            promptInput.scrollIntoView({ behavior: "smooth", block: "center" });
+            promptInput.focus();
+          });
+          actions.appendChild(reuseBtn);
+
+          var deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "small-btn danger";
+          deleteBtn.textContent = "Hatayein";
+          deleteBtn.addEventListener("click", function () {
+            card.remove();
+            updateGalleryHead();
+          });
+          actions.appendChild(deleteBtn);
+
+          body.appendChild(actions);
+          card.appendChild(body);
+          gallery.insertBefore(card, gallery.firstChild);
+          updateGalleryHead();
+          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function copyText(text, btn) {
+          function done() {
+            var old = btn.textContent;
+            btn.textContent = "Copy ho gaya";
+            setTimeout(function () { btn.textContent = old; }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+          } else {
+            fallbackCopy(text);
+            done();
+          }
+        }
+        function fallbackCopy(text) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+          ta.remove();
+        }
+
+        function friendlyError(status, serverMessage) {
+          var detail = serverMessage ? " (" + serverMessage + ")" : "";
+          if (status === 400) return "Request samajh nahi aayi — tafseel thodi badal kar dobara koshish karein." + detail;
+          if (status === 401 || status === 403) return "API key qabool nahi hui. Key dobara check karke sahi key paste karein." + detail;
+          if (status === 404) return "Image model is key par dastiyab nahi hai. AI Studio mein check karein ke image generation aap ke account par on hai." + detail;
+          if (status === 429) return "Quota khatam ho gaya hai ya billing ki shart hai. AI Studio mein apne account ki limit / billing check karein, phir dobara koshish karein." + detail;
+          if (status >= 500) return "Google ki taraf se masla hai. Thodi der baad dobara koshish karein." + detail;
+          return "Tasveer nahi ban saki. Dobara koshish karein." + detail;
+        }
+
+        function buildBody(promptText, withImageConfig) {
+          var fullPrompt =
+            promptText + "\n\n" + STYLE_TEXT[selectedStyle] +
+            "\nAspect ratio: " + selectedSize + ".";
+          var generationConfig = { responseModalities: ["TEXT", "IMAGE"] };
+          if (withImageConfig) {
+            generationConfig.imageConfig = { aspectRatio: selectedSize };
+          }
+          return {
+            contents: [{ parts: [{ text: fullPrompt }] }],
+            generationConfig: generationConfig
+          };
+        }
+
+        function callApi(apiKey, promptText, withImageConfig, signal) {
+          return fetch(ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey
+            },
+            body: JSON.stringify(buildBody(promptText, withImageConfig)),
+            signal: signal
+          }).then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (data) {
+              return { ok: response.ok, status: response.status, data: data };
+            });
+          });
+        }
+
+        function extractResult(data) {
+          var images = [];
+          var texts = [];
+          var candidates = (data && data.candidates) || [];
+          for (var i = 0; i < candidates.length; i++) {
+            var parts = (candidates[i].content && candidates[i].content.parts) || [];
+            for (var j = 0; j < parts.length; j++) {
+              var inline = parts[j].inlineData || parts[j].inline_data;
+              if (inline && inline.data) {
+                images.push({
+                  mime: inline.mimeType || inline.mime_type || "image/png",
+                  data: inline.data
+                });
+              } else if (parts[j].text) {
+                texts.push(parts[j].text);
+              }
+            }
+          }
+          return { images: images, text: texts.join("\n").trim() };
+        }
+
+        function setBusy(busy) {
+          generateBtn.disabled = busy;
+          generateBtn.textContent = busy ? "Tasveer ban rahi hai…" : "Tasveer banayein";
+          cancelBtn.hidden = !busy;
+        }
+
+        cancelBtn.addEventListener("click", function () {
+          if (abortController) abortController.abort();
+        });
+
+        generateBtn.addEventListener("click", function () {
+          var apiKey = keyInput.value.trim() || "rao-proxy";
+          var promptText = promptInput.value.trim();
+
+          if (!apiKey) {
+            keyInput.setAttribute("aria-invalid", "true");
+            setStatus("error", "Pehle apni Gemini API key darj karein. Key na ho to neeche “API key kahan se milegi?” khol kar tareeqa dekh lein.");
+            keyInput.focus();
+            return;
+          }
+          if (!promptText) {
+            promptInput.setAttribute("aria-invalid", "true");
+            setStatus("error", "Tafseel likhein — jo tasveer chahiye, us ka manzar alfaaz mein bayan karein.");
+            promptInput.focus();
+            return;
+          }
+
+          setBusy(true);
+          setStatus("info", "Tasveer ban rahi hai, thoda intezaar karein…", true);
+          abortController = ("AbortController" in window) ? new AbortController() : null;
+          var signal = abortController ? abortController.signal : undefined;
+
+          callApi(apiKey, promptText, true, signal)
+            .then(function (result) {
+              /* Older accounts may reject imageConfig — retry once without it. */
+              if (!result.ok && result.status === 400) {
+                var msg = (result.data && result.data.error && result.data.error.message) || "";
+                if (/imageConfig|aspectRatio|responseModalities/i.test(msg)) {
+                  return callApi(apiKey, promptText, false, signal);
+                }
+              }
+              return result;
+            })
+            .then(function (result) {
+              if (!result.ok) {
+                var serverMessage = (result.data && result.data.error && result.data.error.message) || "";
+                setStatus("error", friendlyError(result.status, serverMessage));
+                return;
+              }
+              var blockReason = result.data && result.data.promptFeedback && result.data.promptFeedback.blockReason;
+              var extracted = extractResult(result.data);
+              if (extracted.images.length === 0) {
+                if (blockReason || extracted.text) {
+                  setStatus("error", "Is tafseel par tasveer nahi bani. Tafseel thodi badal kar dobara koshish karein." +
+                    (extracted.text ? " (" + extracted.text + ")" : ""));
+                } else {
+                  setStatus("error", "Jawab mein tasveer nahi aayi. Dobara koshish karein.");
+                }
+                return;
+              }
+              for (var i = 0; i < extracted.images.length; i++) {
+                var image = extracted.images[i];
+                addResult("data:" + image.mime + ";base64," + image.data, image.mime, promptText, i === 0 ? extracted.text : "");
+              }
+              setStatus("ok", "Tasveer ban gayi hai. Neeche gallery mein dekh kar download kar sakte hain.");
+            })
+            .catch(function (err) {
+              if (err && err.name === "AbortError") {
+                setStatus("info", "Tasveer banana rok diya gaya hai.");
+              } else {
+                setStatus("error", "Internet connection mein masla lagta hai. Connection check karke dobara koshish karein.");
+              }
+            })
+            .then(function () {
+              setBusy(false);
+              abortController = null;
+            });
+        });
+
+        updateGalleryHead();
+      })();
+    </script>
+  </body>
+</html>
