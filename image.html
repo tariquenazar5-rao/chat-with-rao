@@ -340,6 +340,28 @@
       footer { margin-top: 26px; text-align: center; color: var(--muted); font-size: 0.92rem; }
       footer strong { color: var(--gold); }
     </style>
+  
+    <style>
+      /* ===== PREMIUM THEME v2 ===== */
+      body {
+        background:
+          radial-gradient(900px 480px at 50% -120px, rgba(201,162,39,0.18), rgba(201,162,39,0) 60%),
+          radial-gradient(1200px 700px at 50% 115%, rgba(26,58,115,0.22), rgba(26,58,115,0) 60%),
+          var(--bg);
+      }
+      .panel {
+        box-shadow: 0 16px 38px rgba(16,35,63,0.12);
+        border: 1px solid rgba(201,162,39,0.35);
+      }
+      .chip { box-shadow: 0 3px 10px rgba(16,35,63,0.08); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+      .chip:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(16,35,63,0.12); border-color: var(--gold-bright); }
+      .generate-btn, .ask-btn {
+        background: linear-gradient(135deg, #1a3a73, var(--navy));
+        box-shadow: 0 6px 16px rgba(16,35,63,0.25);
+        border-bottom: 3px solid var(--gold-bright);
+      }
+      .brand h1, .brand .title { letter-spacing: 0.3px; }
+    </style>
   </head>
   <body>
     <main class="wrap">
