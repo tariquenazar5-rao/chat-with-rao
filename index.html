@@ -1168,24 +1168,26 @@
             var mime = imagePart.mimeType || "image/png";
             var ext = mime.indexOf("jpeg") > -1 ? "jpg" : (mime.indexOf("webp") > -1 ? "webp" : "png");
             var src = "data:" + mime + ";base64," + imagePart.data;
-            imageResult.innerHTML = "";
-            var img = document.createElement("img");
-            img.src = src;
-            img.alt = prompt;
-            imageResult.appendChild(img);
-            if (caption.trim()) {
-              var cap = document.createElement("p");
-              cap.className = "image-caption";
-              cap.textContent = caption.trim();
-              imageResult.appendChild(cap);
-            }
-            var dl = document.createElement("a");
-            dl.className = "download-btn";
-            dl.href = src;
-            dl.download = "chat-with-rao-tasveer." + ext;
-            dl.textContent = "Tasveer Download Karein";
-            imageResult.appendChild(dl);
-            imageResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            addBrandWatermark(src, function (finalSrc) {
+              imageResult.innerHTML = "";
+              var img = document.createElement("img");
+              img.src = finalSrc;
+              img.alt = prompt;
+              imageResult.appendChild(img);
+              if (caption.trim()) {
+                var cap = document.createElement("p");
+                cap.className = "image-caption";
+                cap.textContent = caption.trim();
+                imageResult.appendChild(cap);
+              }
+              var dl = document.createElement("a");
+              dl.className = "download-btn";
+              dl.href = finalSrc;
+              dl.download = "chat-with-rao-tasveer.jpg";
+              dl.textContent = "Tasveer Download Karein";
+              imageResult.appendChild(dl);
+              imageResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            });
           }).catch(function (err) {
             if (err && err.name === "TypeError")
               showImageError("Internet se rabta nahi ho raha. Connection check karke dobara koshish karein.");
@@ -1198,6 +1200,58 @@
             setStatus("Tayyar hai — tasveer ki tafseel likhein", true);
           });
         });
+
+
+        /* ---------------- brand watermark on generated images ---------------- */
+        function addBrandWatermark(src, done) {
+          var im = new Image();
+          im.onload = function () {
+            try {
+              var c = document.createElement("canvas");
+              c.width = im.naturalWidth; c.height = im.naturalHeight;
+              var x = c.getContext("2d");
+              x.drawImage(im, 0, 0);
+              var label = "Chat With Rao";
+              var fs = Math.max(20, Math.round(c.width * 0.030));
+              x.font = "700 " + fs + "px sans-serif";
+              var tw = x.measureText(label).width;
+              var h = fs * 2.0, w = tw + fs * 2.6;
+              var bx = c.width - w - fs * 0.8, by = c.height - h - fs * 0.8, r = h / 2;
+              x.beginPath();
+              x.moveTo(bx + r, by);
+              x.arcTo(bx + w, by, bx + w, by + h, r);
+              x.arcTo(bx + w, by + h, bx, by + h, r);
+              x.arcTo(bx, by + h, bx, by, r);
+              x.arcTo(bx, by, bx + w, by, r);
+              x.closePath();
+              x.fillStyle = "rgba(1,65,28,0.88)";
+              x.fill();
+              var cx = bx + fs * 1.05, cy = by + h / 2, cr = fs * 0.55;
+              x.beginPath();
+              x.arc(cx, cy, cr, 0, Math.PI * 2);
+              x.arc(cx + cr * 0.48, cy - cr * 0.28, cr * 0.84, 0, Math.PI * 2);
+              x.fillStyle = "#ffffff";
+              x.fill("evenodd");
+              x.beginPath();
+              var sx = cx + cr * 0.62, sy = cy - cr * 0.30, sr = cr * 0.36;
+              for (var i = 0; i < 5; i++) {
+                var a = -Math.PI / 2 + i * (Math.PI * 2 / 5), a2 = a + Math.PI / 5;
+                x.lineTo(sx + Math.cos(a) * sr, sy + Math.sin(a) * sr);
+                x.lineTo(sx + Math.cos(a2) * sr * 0.45, sy + Math.sin(a2) * sr * 0.45);
+              }
+              x.closePath();
+              x.fillStyle = "#ffffff";
+              x.fill();
+              x.font = "700 " + fs + "px sans-serif";
+              x.fillStyle = "#ffffff";
+              x.textBaseline = "middle";
+              x.fillText(label, bx + fs * 1.95, cy + fs * 0.04);
+              done(c.toDataURL("image/jpeg", 0.92));
+            } catch (e) { done(src); }
+          };
+          im.onerror = function () { done(src); };
+          im.src = src;
+        }
 
         /* ---------------- voice input (where supported) ---------------- */
         var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
