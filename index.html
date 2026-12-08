@@ -590,6 +590,32 @@
       .chips { grid-template-columns: 1fr 1fr; max-width: 720px; }
     }
   </style>
+
+  <style>
+    /* ============ THEME v8: pastel gradient + frosted glass + glowing orb (AmazingUI style) ============ */
+    @keyframes raoOrb { from { transform: translateX(-54%) translateY(0) scale(1); } to { transform: translateX(-46%) translateY(14px) scale(1.08); } }
+    @keyframes raoGlow { from { box-shadow: 0 6px 18px rgba(150,90,220,.30); } to { box-shadow: 0 6px 26px rgba(224,92,208,.50); } }
+    @media (prefers-color-scheme: light) {
+      body { background: linear-gradient(160deg, #f7d9ec 0%, #e6dcff 30%, #d6ebff 62%, #f4faff 100%); background-attachment: fixed; }
+      .app { background: linear-gradient(180deg, rgba(246,217,236,.50) 0%, rgba(230,220,255,.42) 26%, rgba(214,235,255,.42) 55%, rgba(255,255,255,.60) 100%); border-color: rgba(255,255,255,.6); }
+      .topbar { background: rgba(255,255,255,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.7); }
+      .messages, .image-wrap { background-color: transparent; }
+      .welcome, .image-intro { position: relative; }
+      .welcome::before, .image-intro::before { content: ""; position: absolute; left: 50%; top: -36px; width: 300px; height: 300px; transform: translateX(-50%); background: radial-gradient(circle at 35% 35%, rgba(255,150,220,.50), rgba(140,110,255,.45) 45%, rgba(90,170,255,.35) 70%, rgba(90,170,255,0) 72%); filter: blur(28px); border-radius: 50%; z-index: -1; animation: raoOrb 9s ease-in-out infinite alternate; pointer-events: none; }
+      .welcome .monogram, .image-intro .monogram { box-shadow: 0 10px 30px rgba(1,65,28,.30), 0 0 0 8px rgba(255,255,255,.35); }
+      .composer { background: transparent; border-top: none; }
+      .composer-inner { background: rgba(255,255,255,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.85); box-shadow: 0 16px 38px rgba(120,110,190,.16); }
+      .composer-inner:focus-within { border-color: rgba(255,255,255,.95); box-shadow: 0 16px 38px rgba(120,110,190,.16), 0 0 0 3px rgba(150,110,255,.18); }
+      .chip { background: rgba(255,255,255,.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.85); box-shadow: 0 6px 18px rgba(120,110,190,.10); }
+      .chip:hover { border-color: rgba(255,255,255,.95); box-shadow: 0 12px 24px rgba(120,110,190,.16); }
+      .msg-row.user .bubble { background: linear-gradient(135deg, #e9e2ff, #d9ecff); color: #26314d; border-color: rgba(255,255,255,.7); box-shadow: 0 4px 14px rgba(120,110,190,.10); }
+      .msg-row.user .avatar { background: linear-gradient(135deg, #e9e2ff, #d9ecff); color: #5a4fcf; box-shadow: none; }
+      .send-btn { background: conic-gradient(from 210deg, #7b5cff, #e05cd0, #4fa8ff, #7b5cff); border-bottom: none; animation: raoGlow 2.6s ease-in-out infinite alternate; }
+      .mode-btn { background: rgba(255,255,255,.60); border-color: rgba(255,255,255,.8); color: #5c6470; }
+      .mode-btn.active { background: #01411C; border-color: #01411C; color: #ffffff; }
+      .login-gate { background: linear-gradient(160deg, #f7d9ec 0%, #e6dcff 35%, #d6ebff 70%, #f4faff 100%); }
+    }
+  </style>
 </head>
   <body>
     <div class="app">
