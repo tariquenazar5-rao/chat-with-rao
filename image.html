@@ -425,7 +425,7 @@
           </div>
           <p class="key-note">
             Key sirf isi page ke session mein rehti hai — page band ya refresh karne par dobara darj karni hogi.
-            Ye kahin save nahi hoti aur Google ke ilawa kahin nahi bheji jati.
+            Ye kahin save nahi hoti.
           </p>
           <details class="key-help">
             <summary>API key kahan se milegi?</summary>
@@ -436,8 +436,8 @@
               <li>Bani hui key copy karke upar wale khane mein paste kar dein.</li>
             </ol>
             <p class="key-note">
-              Note: tasveer banane par Google ki taraf se quota ya billing ki shart lag sakti hai.
-              Agar quota wala error aaye to AI Studio mein apne account ki limit check karein.
+              Note: tasveer banane ki ek limit hoti hai — limit poori ho jaye to kuch dair baad dobara koshish karein.
+              Agar quota wala error aaye to kuch dair baad dobara koshish karein.
             </p>
           </details>
 
@@ -729,12 +729,12 @@
 
         function friendlyError(status, serverMessage) {
           var detail = serverMessage ? " (" + serverMessage + ")" : "";
-          if (status === 400) return "Request samajh nahi aayi — tafseel thodi badal kar dobara koshish karein." + detail;
-          if (status === 401 || status === 403) return "API key qabool nahi hui. Key dobara check karke sahi key paste karein." + detail;
-          if (status === 404) return "Image model is key par dastiyab nahi hai. AI Studio mein check karein ke image generation aap ke account par on hai." + detail;
-          if (status === 429) return "Quota khatam ho gaya hai ya billing ki shart hai. AI Studio mein apne account ki limit / billing check karein, phir dobara koshish karein." + detail;
-          if (status >= 500) return "Google ki taraf se masla hai. Thodi der baad dobara koshish karein." + detail;
-          return "Tasveer nahi ban saki. Dobara koshish karein." + detail;
+          if (status === 400) return "Request samajh nahi aayi — tafseel thodi badal kar dobara koshish karein.";
+          if (status === 401 || status === 403) return "Abhi service dastiyab nahi. Kuch dair baad dobara koshish karein.";
+          if (status === 404) return "Ye sahulat abhi dastiyab nahi. Kuch dair baad dobara koshish karein.";
+          if (status === 429) return "Quota full hai. Kuch dair baad dobara koshish karein.";
+          if (status >= 500) return "Abhi tasveer nahi ban saki. Kuch dair baad dobara koshish karein.";
+          return "Tasveer nahi ban saki. Dobara koshish karein.";
         }
 
         function buildBody(promptText, withImageConfig) {
