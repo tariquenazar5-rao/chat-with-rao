@@ -474,7 +474,36 @@
       .mode-btn.active { background: linear-gradient(135deg, var(--navy-2), var(--navy)); border-bottom: 3px solid rgba(255,255,255,0.85); box-shadow: 0 6px 16px rgba(1,65,28,0.22); }
       .image-card, .setup { box-shadow: 0 16px 38px rgba(1,65,28,0.12); border-color: rgba(1,65,28,0.30); }
     </style>
-  </head>
+  
+  <style>
+    /* ============ LAYOUT v4: compact header, tabs above composer, no settings, image lightbox ============ */
+    #settingsBtn { display: none !important; }
+    #sheetBackdrop { display: none !important; }
+    .app { height: 100dvh; }
+    .topbar { padding-top: 8px; padding-bottom: 8px; }
+    .topbar .monogram { width: 34px; height: 34px; border-radius: 10px; }
+    .brand h1 { font-size: 16px; }
+    .brand p { font-size: 11px; }
+    .mode-bar { padding: 10px 16px 2px; }
+    .mode-btn { min-height: 42px; }
+    @media (min-width: 1200px) {
+      .msg-row, .composer-hint, .mode-bar, .composer-inner { max-width: 900px; }
+      .image-inner { max-width: 760px; }
+    }
+    .image-result img { width: auto; max-width: 100%; max-height: 46vh; object-fit: contain; display: block; margin: 0 auto; cursor: zoom-in; }
+    .image-hint { text-align: center; color: var(--muted); font-size: 0.78rem; margin: 2px 0 0; }
+    .lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.9); display: none; }
+    .lightbox.open { display: flex; }
+    .lightbox-sheet { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px; }
+    .lightbox-sheet img { max-width: 100%; max-height: calc(100dvh - 140px); object-fit: contain; border-radius: 10px; }
+    .lightbox-close { position: absolute; top: 12px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,0.16); color: #fff; font-size: 1.25rem; cursor: pointer; line-height: 1; }
+    .lightbox-dl { background: #01411C; color: #fff; padding: 10px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; }
+    @media (min-width: 900px) {
+      .lightbox { justify-content: flex-end; background: rgba(0,0,0,0.55); }
+      .lightbox-sheet { flex: none; width: min(58vw, 940px); height: 100%; background: #101613; box-shadow: -18px 0 50px rgba(0,0,0,0.45); }
+    }
+  </style>
+</head>
   <body>
     <div class="app">
       <header class="topbar">
@@ -527,10 +556,6 @@
 
       <!-- Chat -->
       <div class="chat-wrap" id="chatWrap">
-        <div class="mode-bar" role="tablist" aria-label="Mode chunein">
-          <button class="mode-btn active" id="modeChatBtn" type="button" role="tab" aria-selected="true">Chat</button>
-          <button class="mode-btn" id="modeImageBtn" type="button" role="tab" aria-selected="false">Tasveer Banayein</button>
-        </div>
         <div class="messages" id="messages">
           <div class="welcome" id="welcome">
             <div class="monogram" aria-hidden="true">R</div>
@@ -553,6 +578,10 @@
               <button class="chip" type="button">Write a short poem about the moon</button>
             </div>
           </div>
+        </div>
+        <div class="mode-bar" role="tablist" aria-label="Mode chunein">
+          <button class="mode-btn active" id="modeChatBtn" type="button" role="tab" aria-selected="true">Chat</button>
+          <button class="mode-btn" id="modeImageBtn" type="button" role="tab" aria-selected="false">Tasveer Banayein</button>
         </div>
         <div class="composer" id="composer">
           <div class="composer-inner">
@@ -1174,6 +1203,8 @@
               img.src = finalSrc;
               img.alt = prompt;
               imageResult.appendChild(img);
+              img.title = "Bari karke dekhne ke liye click karein";
+              img.addEventListener("click", function () { openLightbox(finalSrc); });
               if (caption.trim()) {
                 var cap = document.createElement("p");
                 cap.className = "image-caption";
@@ -1186,6 +1217,10 @@
               dl.download = "chat-with-rao-tasveer.jpg";
               dl.textContent = "Tasveer Download Karein";
               imageResult.appendChild(dl);
+              var hint = document.createElement("p");
+              hint.className = "image-hint";
+              hint.textContent = "Bari karke dekhne ke liye tasveer par click karein";
+              imageResult.appendChild(hint);
               imageResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
             });
           }).catch(function (err) {
@@ -1288,5 +1323,33 @@
         if (apiKey) { enterChat(); }
       })();
     </script>
-  </body>
+  
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-sheet">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Band karein">&#10005;</button>
+      <img id="lightboxImg" alt="Bari tasveer">
+      <a class="lightbox-dl" id="lightboxDl" download="chat-with-rao-tasveer.jpg">Tasveer Download Karein</a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var lb = document.getElementById("lightbox");
+      var lbImg = document.getElementById("lightboxImg");
+      var lbDl = document.getElementById("lightboxDl");
+      window.openLightbox = function (src) {
+        lbImg.src = src; lbDl.href = src; lb.classList.add("open");
+        lb.setAttribute("aria-hidden", "false");
+      };
+      function closeLightbox() {
+        lb.classList.remove("open"); lbImg.src = "";
+        lb.setAttribute("aria-hidden", "true");
+      }
+      document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+      lb.addEventListener("click", function (e) {
+        if (e.target === lb || e.target.classList.contains("lightbox-sheet")) closeLightbox();
+      });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLightbox(); });
+    })();
+  </script>
+</body>
 </html>
