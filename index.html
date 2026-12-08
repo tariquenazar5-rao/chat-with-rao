@@ -752,6 +752,14 @@
                     <option value="3:4">Lambi (3:4)</option>
                   </select>
                 </div>
+                <div class="field">
+                  <label class="field-label" for="imageCount">Kitni tasveerein</label>
+                  <select id="imageCount">
+                    <option value="1">1 tasveer</option>
+                    <option value="2">2 tasveerein</option>
+                    <option value="3">3 tasveerein</option>
+                  </select>
+                </div>
               </div>
               <div class="error-box" id="imageError" role="alert"></div>
               <button class="primary-btn" id="generateImageBtn" type="button">Tasveer Banayein</button>
@@ -1252,7 +1260,7 @@
         /* ---------------- mode tabs + image generation ---------------- */
         var modeChatBtn = $("modeChatBtn"), modeImageBtn = $("modeImageBtn");
         var imageWrap = $("imageWrap"), composerEl = $("composer");
-        var imagePrompt = $("imagePrompt"), imageStyle = $("imageStyle"), imageSize = $("imageSize");
+        var imagePrompt = $("imagePrompt"), imageStyle = $("imageStyle"), imageSize = $("imageSize"), imageCount = $("imageCount");
         var generateImageBtn = $("generateImageBtn"), imageError = $("imageError"), imageResult = $("imageResult");
         var imageBusy = false;
 
@@ -1294,7 +1302,7 @@
 
           fetch(API_BASE + "/models/" + IMAGE_MODEL + ":generateContent", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey, "x-rao-img-count": imageCount.value },
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt + "\n\nStyle: " + imageStyle.value + "." }] }],
               generationConfig: {
@@ -1315,41 +1323,45 @@
           }).then(function (data) {
             var parts = [];
             try { parts = data.candidates[0].content.parts || []; } catch (e) { parts = []; }
-            var imagePart = null, caption = "";
+            var imageParts = [], caption = "";
             parts.forEach(function (part) {
-              if (part.inlineData && part.inlineData.data) imagePart = part.inlineData;
+              if (part.inlineData && part.inlineData.data) imageParts.push(part.inlineData);
               else if (part.text) caption += part.text;
             });
-            if (!imagePart)
+            if (!imageParts.length)
               throw new Error(caption.trim() || "Tasveer nahi ban saki. Tafseel badal kar dobara koshish karein.");
-            var mime = imagePart.mimeType || "image/png";
-            var ext = mime.indexOf("jpeg") > -1 ? "jpg" : (mime.indexOf("webp") > -1 ? "webp" : "png");
-            var src = "data:" + mime + ";base64," + imagePart.data;
-            addBrandWatermark(src, function (finalSrc) {
-              imageResult.innerHTML = "";
-              var img = document.createElement("img");
-              img.src = finalSrc;
-              img.alt = prompt;
-              imageResult.appendChild(img);
-              img.title = "Bari karke dekhne ke liye click karein";
-              img.addEventListener("click", function () { openLightbox(finalSrc); });
-              if (caption.trim()) {
-                var cap = document.createElement("p");
-                cap.className = "image-caption";
-                cap.textContent = caption.trim();
-                imageResult.appendChild(cap);
-              }
-              var dl = document.createElement("a");
-              dl.className = "download-btn";
-              dl.href = finalSrc;
-              dl.download = "chat-with-rao-tasveer.jpg";
-              dl.textContent = "Tasveer Download Karein";
-              imageResult.appendChild(dl);
-              var hint = document.createElement("p");
-              hint.className = "image-hint";
-              hint.textContent = "Bari karke dekhne ke liye tasveer par click karein";
-              imageResult.appendChild(hint);
-              imageResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            imageResult.innerHTML = "";
+            var pending = imageParts.length;
+            imageParts.forEach(function (imagePart, idx) {
+              var mime = imagePart.mimeType || "image/png";
+              var src = "data:" + mime + ";base64," + imagePart.data;
+              addBrandWatermark(src, function (finalSrc) {
+                var img = document.createElement("img");
+                img.src = finalSrc;
+                img.alt = prompt;
+                img.title = "Bari karke dekhne ke liye click karein";
+                img.addEventListener("click", function () { openLightbox(finalSrc); });
+                imageResult.appendChild(img);
+                var dl = document.createElement("a");
+                dl.className = "download-btn";
+                dl.href = finalSrc;
+                dl.download = "chat-with-rao-tasveer-" + (idx + 1) + ".jpg";
+                dl.textContent = "Tasveer Download Karein";
+                imageResult.appendChild(dl);
+                if (--pending === 0) {
+                  if (caption.trim()) {
+                    var cap = document.createElement("p");
+                    cap.className = "image-caption";
+                    cap.textContent = caption.trim();
+                    imageResult.appendChild(cap);
+                  }
+                  var hint = document.createElement("p");
+                  hint.className = "image-hint";
+                  hint.textContent = "Bari karke dekhne ke liye tasveer par click karein";
+                  imageResult.appendChild(hint);
+                  imageResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }
+              });
             });
           }).catch(function (err) {
             if (err && err.name === "TypeError")
