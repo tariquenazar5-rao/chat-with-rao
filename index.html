@@ -625,6 +625,13 @@
     .attach-bar button { border: none; background: #eef1ec; border-radius: 50%; width: 28px; height: 28px; min-height: 28px; cursor: pointer; font-size: 13px; color: #44554a; }
     .attach-btn { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
     .msg-img { display: block; max-width: 230px; width: 100%; border-radius: 12px; margin-top: 8px; }
+  
+    /* ============ ATTACH v9: camera / gallery / file menu ============ */
+    .attach-menu { display: flex; gap: 8px; flex-wrap: wrap; max-width: 900px; margin: 0 auto 8px; }
+    .attach-menu[hidden] { display: none; }
+    .attach-menu button { flex: 1; min-width: 140px; padding: 10px 12px; border-radius: 999px; border: 1px solid #dfe5dc; background: rgba(255,255,255,.94); color: #22382a; font-size: 14px; cursor: pointer; box-shadow: 0 6px 16px rgba(23,43,28,.08); }
+    .attach-menu button:hover { border-color: #0a7a3d; }
+    .msg-file { display: inline-block; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(1,65,28,.08); font-size: 13.5px; }
   </head>
   <body>
     <div class="app">
@@ -708,14 +715,21 @@
         <div class="composer" id="composer">
           <div class="attach-bar" id="attachBar" hidden>
             <img id="attachThumb" alt="Attach ki hui tasveer" />
-            <span>Photo tayyar hai — ab sawal likh kar bhejein</span>
+            <span id="attachLabel">Photo tayyar hai — ab sawal likh kar bhejein</span>
             <button id="attachRemove" type="button" aria-label="Photo hatayein" title="Photo hatayein">✕</button>
           </div>
+          <div class="attach-menu" id="attachMenu" hidden>
+            <button type="button" id="menuCam">📷 Camera — photo lein</button>
+            <button type="button" id="menuGal">🖼️ Gallery — tasveer chunein</button>
+            <button type="button" id="menuDoc">📄 File — PDF / document</button>
+          </div>
           <div class="composer-inner">
-            <button class="round-btn attach-btn" id="attachBtn" type="button" aria-label="Photo lagayein" title="Photo lagayein — camera ya gallery">
+            <button class="round-btn attach-btn" id="attachBtn" type="button" aria-label="Photo ya file lagayein" title="Photo ya file lagayein">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             </button>
-            <input type="file" id="fileInput" accept="image/*" hidden />
+            <input type="file" id="camInput" accept="image/*" capture="environment" hidden />
+            <input type="file" id="galInput" accept="image/*" hidden />
+            <input type="file" id="docInput" accept="image/*,.pdf,.txt,.md" hidden />
             <button class="round-btn mic-btn" id="micBtn" type="button" aria-label="Bol kar likhein" title="Bol kar likhein" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
             </button>
@@ -839,8 +853,9 @@
         var composerInput = $("composerInput"), sendBtn = $("sendBtn"), micBtn = $("micBtn");
 
         /* ---------------- photo attach + usage log ---------------- */
-        var attachBtn = $("attachBtn"), fileInput = $("fileInput"), attachBar = $("attachBar"),
-            attachThumb = $("attachThumb"), attachRemove = $("attachRemove");
+        var attachBtn = $("attachBtn"), attachBar = $("attachBar"),
+            attachThumb = $("attachThumb"), attachRemove = $("attachRemove"), attachLabel = $("attachLabel"),
+            attachMenu = $("attachMenu"), camInput = $("camInput"), galInput = $("galInput"), docInput = $("docInput");
         var attachedImage = null;
         function raoLog(type, text, img, imgOnly) {
           try {
@@ -853,11 +868,15 @@
             }).catch(function () {});
           } catch (e) {}
         }
-        function clearAttach() { attachedImage = null; attachBar.hidden = true; fileInput.value = ""; }
+        function clearAttach() {
+          attachedImage = null; attachBar.hidden = true;
+          camInput.value = ""; galInput.value = ""; docInput.value = "";
+          attachThumb.removeAttribute("src");
+          attachLabel.textContent = "Photo tayyar hai — ab sawal likh kar bhejein";
+        }
         attachRemove.addEventListener("click", clearAttach);
-        attachBtn.addEventListener("click", function () { fileInput.click(); });
-        fileInput.addEventListener("change", function () {
-          var f = fileInput.files && fileInput.files[0];
+        attachBtn.addEventListener("click", function () { attachMenu.hidden = !attachMenu.hidden; });
+        function handleImageFile(f) {
           if (!f) return;
           var ourl = URL.createObjectURL(f);
           var im = new Image();
@@ -869,7 +888,7 @@
             cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
             URL.revokeObjectURL(ourl);
             var dataUrl = cv.toDataURL("image/jpeg", 0.85);
-            attachedImage = { data: dataUrl.split(",")[1], url: dataUrl };
+            attachedImage = { kind: "image", data: dataUrl.split(",")[1], url: dataUrl };
             try {
               var tw2 = Math.min(320, cv.width), th2 = Math.round(cv.height * tw2 / cv.width);
               var tc = document.createElement("canvas"); tc.width = tw2; tc.height = th2;
@@ -877,10 +896,45 @@
               attachedImage.thumb = tc.toDataURL("image/jpeg", 0.7).split(",")[1];
             } catch (e) {}
             attachThumb.src = dataUrl;
-            attachBar.hidden = false;
+            showAttachPreview("Photo tayyar hai — ab sawal likh kar bhejein");
           };
           im.src = ourl;
-        });
+        }
+        function showAttachPreview(label) {
+          attachLabel.textContent = label;
+          attachBar.hidden = false;
+        }
+        function handleDocFile(f) {
+          if (!f) return;
+          if (f.type && f.type.indexOf("image/") === 0) { handleImageFile(f); return; }
+          var name = f.name || "file";
+          if (/\.pdf$/i.test(name) || f.type === "application/pdf") {
+            if (f.size > 5 * 1024 * 1024) { showAttachPreview("PDF bohat bari hai (5MB se zyada) — chhoti file bhej dein."); return; }
+            var rd = new FileReader();
+            rd.onload = function () {
+              attachedImage = { kind: "pdf", data: String(rd.result).split(",")[1], name: name };
+              attachThumb.removeAttribute("src");
+              showAttachPreview("📄 " + name + " — tayyar hai, ab sawal likh kar bhejein");
+            };
+            rd.readAsDataURL(f);
+          } else if (/\.(txt|md)$/i.test(name) || (f.type && f.type.indexOf("text/") === 0)) {
+            var rt = new FileReader();
+            rt.onload = function () {
+              attachedImage = { kind: "text", text: String(rt.result).slice(0, 15000), name: name };
+              attachThumb.removeAttribute("src");
+              showAttachPreview("📄 " + name + " — tayyar hai, ab sawal likh kar bhejein");
+            };
+            rt.readAsText(f);
+          } else {
+            showAttachPreview("Ye file abhi nahi chalegi — photo, PDF ya text file bhej dein.");
+          }
+        }
+        $("menuCam").addEventListener("click", function () { attachMenu.hidden = true; camInput.click(); });
+        $("menuGal").addEventListener("click", function () { attachMenu.hidden = true; galInput.click(); });
+        $("menuDoc").addEventListener("click", function () { attachMenu.hidden = true; docInput.click(); });
+        camInput.addEventListener("change", function () { handleImageFile(camInput.files && camInput.files[0]); });
+        galInput.addEventListener("change", function () { handleImageFile(galInput.files && galInput.files[0]); });
+        docInput.addEventListener("change", function () { handleDocFile(docInput.files && docInput.files[0]); });
         var sheetBackdrop = $("sheetBackdrop"), settingsKeyInput = $("settingsKeyInput"),
             modelInput = $("modelInput"), settingsStatus = $("settingsStatus");
 
@@ -1165,11 +1219,12 @@
 
         /* ---------------- Gemini call (streaming) ---------------- */
         function callGemini(modelName, signal, onChunk) {
-          var lastImg = -1;
-          history.forEach(function (m, i) { if (m.img) lastImg = i; });
+          var lastAtt = -1;
+          history.forEach(function (m, i) { if (m.img || m.pdf) lastAtt = i; });
           var contents = history.map(function (m, i) {
             var parts = [{ text: m.text }];
-            if (m.img && i === lastImg) parts.push({ inlineData: { mimeType: "image/jpeg", data: m.img } });
+            if (i === lastAtt && m.img) parts.push({ inlineData: { mimeType: "image/jpeg", data: m.img } });
+            if (i === lastAtt && m.pdf) parts.push({ inlineData: { mimeType: "application/pdf", data: m.pdf } });
             return { role: m.role, parts: parts };
           });
           return fetch(API_BASE + "/models/" + encodeURIComponent(modelName) + ":streamGenerateContent?alt=sse", {
@@ -1233,16 +1288,28 @@
           if (busy) return;
           if (!text && !attachedImage) return;
           if (!apiKey) { leaveChat(); return; }
-          var img = attachedImage;
-          if (!text && img) text = "Is tasveer ko dekhein aur is ke baare mein tafseel se batayein.";
-          var ub = addMessage("user", text);
-          if (img) {
-            var imEl = document.createElement("img");
-            imEl.src = img.url; imEl.className = "msg-img"; imEl.alt = "Aap ki bheji hui tasveer";
-            ub.appendChild(imEl);
+          var att = attachedImage;
+          var kind = att ? (att.kind || "image") : null;
+          if (!text && att) {
+            text = kind === "pdf" ? "Is document ko parh kar is ke baare mein batayein."
+                 : kind === "text" ? "Is file ko parh kar is ke baare mein batayein."
+                 : "Is tasveer ko dekhein aur is ke baare mein tafseel se batayein.";
           }
-          history.push({ role: "user", text: text, img: img ? img.data : null });
-          raoLog(img ? "Photo" : "Chat", text, img ? img.thumb : null);
+          var sendText = text;
+          if (att && kind === "text") sendText = text + "\n\n[File: " + att.name + "]\n" + att.text;
+          var ub = addMessage("user", text);
+          if (att && kind === "image") {
+            var imEl = document.createElement("img");
+            imEl.src = att.url; imEl.className = "msg-img"; imEl.alt = "Aap ki bheji hui tasveer";
+            ub.appendChild(imEl);
+          } else if (att) {
+            ub.appendChild(document.createElement("br"));
+            var fEl = document.createElement("span");
+            fEl.className = "msg-file"; fEl.textContent = "📄 " + att.name;
+            ub.appendChild(fEl);
+          }
+          history.push({ role: "user", text: sendText, img: att && kind === "image" ? att.data : null, pdf: att && kind === "pdf" ? att.data : null });
+          raoLog(att && kind === "image" ? "Photo" : "Chat", att && kind !== "image" ? text + " [File: " + att.name + "]" : text, att && kind === "image" ? att.thumb : null);
           clearAttach();
           composerInput.value = "";
           autoGrow();
