@@ -632,6 +632,15 @@
     .attach-menu button { flex: 1; min-width: 140px; padding: 10px 12px; border-radius: 999px; border: 1px solid #dfe5dc; background: rgba(255,255,255,.94); color: #22382a; font-size: 14px; cursor: pointer; box-shadow: 0 6px 16px rgba(23,43,28,.08); }
     .attach-menu button:hover { border-color: #0a7a3d; }
     .msg-file { display: inline-block; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(1,65,28,.08); font-size: 13.5px; }
+  
+    /* ============ PIC ATTACH v10: photo attach in PIC mode ============ */
+    .pic-attach { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .pic-attach > button { padding: 9px 14px; border-radius: 999px; border: 1px solid #dfe5dc; background: #f7faf7; color: #22382a; font-size: 14px; cursor: pointer; }
+    .pic-attach > button:hover { border-color: #0a7a3d; }
+    .pic-attach-bar { display: inline-flex; align-items: center; gap: 8px; background: #eef4ee; border: 1px solid #dfe5dc; border-radius: 12px; padding: 4px 8px; font-size: 13px; color: #44554a; }
+    .pic-attach-bar[hidden] { display: none; }
+    .pic-attach-bar img { width: 38px; height: 38px; object-fit: cover; border-radius: 8px; }
+    .pic-attach-bar button { border: none; background: #e2e9e2; border-radius: 50%; width: 24px; height: 24px; min-height: 24px; cursor: pointer; font-size: 12px; color: #44554a; }
   </head>
   <body>
     <div class="app">
@@ -753,10 +762,22 @@
                   <li>Aap ki tafseel se nayi tasveer banana</li>
                   <li>Photo jaisi, painting, poster ya cartoon style</li>
                   <li>Bani hui tasveer download karna</li>
+                  <li>Apni photo laga kar usay badalna — cartoon, style ya background</li>
                 </ul>
               </div>
             </div>
             <section class="image-card" aria-label="Tasveer banayein">
+              <div class="pic-attach">
+                <button type="button" id="picCamBtn">📷 Camera</button>
+                <button type="button" id="picGalBtn">🖼️ Photo lagayein</button>
+                <span class="pic-attach-bar" id="picAttachBar" hidden>
+                  <img id="picThumb" alt="Attach ki hui photo" />
+                  <span>Photo tayyar hai</span>
+                  <button type="button" id="picRemove" aria-label="Photo hatayein" title="Photo hatayein">✕</button>
+                </span>
+              </div>
+              <input type="file" id="picCamInput" accept="image/*" capture="environment" hidden />
+              <input type="file" id="picGalInput" accept="image/*" hidden />
               <label class="field-label" for="imagePrompt">Tasveer ki tafseel likhein</label>
               <textarea id="imagePrompt" rows="3" placeholder="Misal: Paharon ke darmiyan subah ke waqt ek chhota sa gaon, halki dhund aur suraj ki pehli kirnein…"></textarea>
               <div class="image-examples">
@@ -1399,6 +1420,39 @@
         var generateImageBtn = $("generateImageBtn"), imageError = $("imageError"), imageResult = $("imageResult");
         var imageBusy = false;
 
+        /* ---------------- photo attach in PIC mode (image editing) ---------------- */
+        var picAttached = null;
+        var picCamInput = $("picCamInput"), picGalInput = $("picGalInput"),
+            picAttachBar = $("picAttachBar"), picThumb = $("picThumb");
+        function clearPicAttach() {
+          picAttached = null; picAttachBar.hidden = true;
+          picCamInput.value = ""; picGalInput.value = "";
+          picThumb.removeAttribute("src");
+        }
+        $("picRemove").addEventListener("click", clearPicAttach);
+        $("picCamBtn").addEventListener("click", function () { picCamInput.click(); });
+        $("picGalBtn").addEventListener("click", function () { picGalInput.click(); });
+        function handlePicFile(f) {
+          if (!f) return;
+          var ourl = URL.createObjectURL(f);
+          var im = new Image();
+          im.onload = function () {
+            var max = 1024, w = im.naturalWidth, h = im.naturalHeight;
+            var sc = Math.min(1, max / Math.max(w, h));
+            var cv = document.createElement("canvas");
+            cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+            cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(ourl);
+            var dataUrl = cv.toDataURL("image/jpeg", 0.85);
+            picAttached = { data: dataUrl.split(",")[1] };
+            picThumb.src = dataUrl;
+            picAttachBar.hidden = false;
+          };
+          im.src = ourl;
+        }
+        picCamInput.addEventListener("change", function () { handlePicFile(picCamInput.files && picCamInput.files[0]); });
+        picGalInput.addEventListener("change", function () { handlePicFile(picGalInput.files && picGalInput.files[0]); });
+
         function setMode(imageMode) {
           modeChatBtn.className = "mode-btn" + (imageMode ? "" : " active");
           modeImageBtn.className = "mode-btn" + (imageMode ? " active" : "");
@@ -1430,7 +1484,7 @@
           if (!apiKey) { leaveChat(); return; }
           if (!prompt) { showImageError("Pehle tasveer ki tafseel likhein."); imagePrompt.focus(); return; }
           if (imageBusy) return;
-          raoLog("PIC", prompt);
+          raoLog("PIC", picAttached ? prompt + " [photo ke saath]" : prompt);
           imageBusy = true;
           generateImageBtn.disabled = true;
           generateImageBtn.textContent = "Tasveer ban rahi hai…";
@@ -1440,7 +1494,11 @@
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt + "\n\nStyle: " + imageStyle.value + "." }] }],
+              contents: [{ parts: (function () {
+                var ps = [{ text: prompt + "\n\nStyle: " + imageStyle.value + "." }];
+                if (picAttached) ps.push({ inlineData: { mimeType: "image/jpeg", data: picAttached.data } });
+                return ps;
+              })() }],
               generationConfig: {
                 responseModalities: ["TEXT", "IMAGE"],
                 imageConfig: { aspectRatio: imageSize.value }
@@ -1506,6 +1564,7 @@
                 };
                 tIm.src = finalSrc;
               } catch (e) {}
+              clearPicAttach();
             });
           }).catch(function (err) {
             if (err && err.name === "TypeError")
