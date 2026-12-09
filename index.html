@@ -616,7 +616,16 @@
       .login-gate { background: linear-gradient(160deg, #f7d9ec 0%, #e6dcff 35%, #d6ebff 70%, #f4faff 100%); }
     }
   </style>
-</head>
+
+    /* ============ ATTACH v8: photo attach + usage log ============ */
+    .attach-bar { display: flex; align-items: center; gap: 10px; max-width: 900px; margin: 0 auto 8px; background: rgba(255,255,255,.88); border: 1px solid #dfe5dc; border-radius: 14px; padding: 6px 10px; }
+    .attach-bar[hidden] { display: none; }
+    .attach-bar img { width: 44px; height: 44px; object-fit: cover; border-radius: 9px; }
+    .attach-bar span { flex: 1; font-size: 13px; color: #44554a; }
+    .attach-bar button { border: none; background: #eef1ec; border-radius: 50%; width: 28px; height: 28px; min-height: 28px; cursor: pointer; font-size: 13px; color: #44554a; }
+    .attach-btn { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
+    .msg-img { display: block; max-width: 230px; width: 100%; border-radius: 12px; margin-top: 8px; }
+  </head>
   <body>
     <div class="app">
       <header class="topbar">
@@ -697,7 +706,16 @@
           <button class="mode-btn" id="modeImageBtn" type="button" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 4-4 5 4"/></svg>PIC</button>
         </div>
         <div class="composer" id="composer">
+          <div class="attach-bar" id="attachBar" hidden>
+            <img id="attachThumb" alt="Attach ki hui tasveer" />
+            <span>Photo tayyar hai — ab sawal likh kar bhejein</span>
+            <button id="attachRemove" type="button" aria-label="Photo hatayein" title="Photo hatayein">✕</button>
+          </div>
           <div class="composer-inner">
+            <button class="round-btn attach-btn" id="attachBtn" type="button" aria-label="Photo lagayein" title="Photo lagayein — camera ya gallery">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            <input type="file" id="fileInput" accept="image/*" hidden />
             <button class="round-btn mic-btn" id="micBtn" type="button" aria-label="Bol kar likhein" title="Bol kar likhein" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
             </button>
@@ -819,6 +837,44 @@
         var keyInput = $("keyInput"), connectBtn = $("connectBtn"), setupError = $("setupError");
         var statusDot = $("statusDot"), statusText = $("statusText");
         var composerInput = $("composerInput"), sendBtn = $("sendBtn"), micBtn = $("micBtn");
+
+        /* ---------------- photo attach + usage log ---------------- */
+        var attachBtn = $("attachBtn"), fileInput = $("fileInput"), attachBar = $("attachBar"),
+            attachThumb = $("attachThumb"), attachRemove = $("attachRemove");
+        var attachedImage = null;
+        function raoLog(type, text) {
+          try {
+            var v = null;
+            try { v = JSON.parse(localStorage.getItem("raoVisitor") || "null"); } catch (e) {}
+            fetch(API_BASE.replace(/\/v1beta$/, "") + "/rao-log", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: v && v.name ? v.name : "", phone: v && v.phone ? v.phone : "", type: type, text: String(text || "").slice(0, 600) })
+            }).catch(function () {});
+          } catch (e) {}
+        }
+        function clearAttach() { attachedImage = null; attachBar.hidden = true; fileInput.value = ""; }
+        attachRemove.addEventListener("click", clearAttach);
+        attachBtn.addEventListener("click", function () { fileInput.click(); });
+        fileInput.addEventListener("change", function () {
+          var f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          var ourl = URL.createObjectURL(f);
+          var im = new Image();
+          im.onload = function () {
+            var max = 1024, w = im.naturalWidth, h = im.naturalHeight;
+            var sc = Math.min(1, max / Math.max(w, h));
+            var cv = document.createElement("canvas");
+            cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+            cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(ourl);
+            var dataUrl = cv.toDataURL("image/jpeg", 0.85);
+            attachedImage = { data: dataUrl.split(",")[1], url: dataUrl };
+            attachThumb.src = dataUrl;
+            attachBar.hidden = false;
+          };
+          im.src = ourl;
+        });
         var sheetBackdrop = $("sheetBackdrop"), settingsKeyInput = $("settingsKeyInput"),
             modelInput = $("modelInput"), settingsStatus = $("settingsStatus");
 
@@ -1103,8 +1159,12 @@
 
         /* ---------------- Gemini call (streaming) ---------------- */
         function callGemini(modelName, signal, onChunk) {
-          var contents = history.map(function (m) {
-            return { role: m.role, parts: [{ text: m.text }] };
+          var lastImg = -1;
+          history.forEach(function (m, i) { if (m.img) lastImg = i; });
+          var contents = history.map(function (m, i) {
+            var parts = [{ text: m.text }];
+            if (m.img && i === lastImg) parts.push({ inlineData: { mimeType: "image/jpeg", data: m.img } });
+            return { role: m.role, parts: parts };
           });
           return fetch(API_BASE + "/models/" + encodeURIComponent(modelName) + ":streamGenerateContent?alt=sse", {
             method: "POST",
@@ -1164,10 +1224,20 @@
 
         function sendMessage(text) {
           text = (text || "").trim();
-          if (!text || busy) return;
+          if (busy) return;
+          if (!text && !attachedImage) return;
           if (!apiKey) { leaveChat(); return; }
-          addMessage("user", text);
-          history.push({ role: "user", text: text });
+          var img = attachedImage;
+          if (!text && img) text = "Is tasveer ko dekhein aur is ke baare mein tafseel se batayein.";
+          var ub = addMessage("user", text);
+          if (img) {
+            var imEl = document.createElement("img");
+            imEl.src = img.url; imEl.className = "msg-img"; imEl.alt = "Aap ki bheji hui tasveer";
+            ub.appendChild(imEl);
+          }
+          history.push({ role: "user", text: text, img: img ? img.data : null });
+          raoLog(img ? "Photo" : "Chat", text);
+          clearAttach();
           composerInput.value = "";
           autoGrow();
 
@@ -1287,6 +1357,7 @@
           if (!apiKey) { leaveChat(); return; }
           if (!prompt) { showImageError("Pehle tasveer ki tafseel likhein."); imagePrompt.focus(); return; }
           if (imageBusy) return;
+          raoLog("PIC", prompt);
           imageBusy = true;
           generateImageBtn.disabled = true;
           generateImageBtn.textContent = "Tasveer ban rahi hai…";
