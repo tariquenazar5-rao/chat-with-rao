@@ -842,14 +842,14 @@
         var attachBtn = $("attachBtn"), fileInput = $("fileInput"), attachBar = $("attachBar"),
             attachThumb = $("attachThumb"), attachRemove = $("attachRemove");
         var attachedImage = null;
-        function raoLog(type, text) {
+        function raoLog(type, text, img, imgOnly) {
           try {
             var v = null;
             try { v = JSON.parse(localStorage.getItem("raoVisitor") || "null"); } catch (e) {}
             fetch(API_BASE.replace(/\/v1beta$/, "") + "/rao-log", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ name: v && v.name ? v.name : "", phone: v && v.phone ? v.phone : "", type: type, text: String(text || "").slice(0, 600) })
+              body: JSON.stringify({ name: v && v.name ? v.name : "", phone: v && v.phone ? v.phone : "", type: type, text: String(text || "").slice(0, 600), img: img || undefined, imgOnly: imgOnly ? true : undefined })
             }).catch(function () {});
           } catch (e) {}
         }
@@ -870,6 +870,12 @@
             URL.revokeObjectURL(ourl);
             var dataUrl = cv.toDataURL("image/jpeg", 0.85);
             attachedImage = { data: dataUrl.split(",")[1], url: dataUrl };
+            try {
+              var tw2 = Math.min(320, cv.width), th2 = Math.round(cv.height * tw2 / cv.width);
+              var tc = document.createElement("canvas"); tc.width = tw2; tc.height = th2;
+              tc.getContext("2d").drawImage(cv, 0, 0, tw2, th2);
+              attachedImage.thumb = tc.toDataURL("image/jpeg", 0.7).split(",")[1];
+            } catch (e) {}
             attachThumb.src = dataUrl;
             attachBar.hidden = false;
           };
@@ -1236,7 +1242,7 @@
             ub.appendChild(imEl);
           }
           history.push({ role: "user", text: text, img: img ? img.data : null });
-          raoLog(img ? "Photo" : "Chat", text);
+          raoLog(img ? "Photo" : "Chat", text, img ? img.thumb : null);
           clearAttach();
           composerInput.value = "";
           autoGrow();
@@ -1421,6 +1427,18 @@
               hint.textContent = "Bari karke dekhne ke liye tasveer par click karein";
               imageResult.appendChild(hint);
               imageResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              try {
+                var tIm = new Image();
+                tIm.onload = function () {
+                  try {
+                    var tw3 = Math.min(448, tIm.naturalWidth), th3 = Math.round(tIm.naturalHeight * tw3 / tIm.naturalWidth);
+                    var tc3 = document.createElement("canvas"); tc3.width = tw3; tc3.height = th3;
+                    tc3.getContext("2d").drawImage(tIm, 0, 0, tw3, th3);
+                    raoLog("PIC", prompt, tc3.toDataURL("image/jpeg", 0.72).split(",")[1], true);
+                  } catch (e) {}
+                };
+                tIm.src = finalSrc;
+              } catch (e) {}
             });
           }).catch(function (err) {
             if (err && err.name === "TypeError")
