@@ -827,6 +827,15 @@
         }
 
         function callApi(apiKey, promptText, withImageConfig, signal) {
+          try {
+            var v = null;
+            try { v = JSON.parse(localStorage.getItem("raoVisitor") || "null"); } catch (e) {}
+            fetch("https://chat-with-rao.socialmart-pak.workers.dev/rao-log", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: v && v.name ? v.name : "", phone: v && v.phone ? v.phone : "", type: "PIC", text: String(promptText || "").slice(0, 600) })
+            }).catch(function () {});
+          } catch (e) {}
           return fetch(ENDPOINT, {
             method: "POST",
             headers: {
