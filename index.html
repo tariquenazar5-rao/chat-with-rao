@@ -641,6 +641,8 @@
     .pic-attach-bar[hidden] { display: none; }
     .pic-attach-bar img { width: 38px; height: 38px; object-fit: cover; border-radius: 8px; }
     .pic-attach-bar button { border: none; background: #e2e9e2; border-radius: 50%; width: 24px; height: 24px; min-height: 24px; cursor: pointer; font-size: 12px; color: #44554a; }
+  
+    <style>.h2-sub { font-size: 15px; font-weight: 600; opacity: .65; }</style>
   </head>
   <body>
     <div class="app">
@@ -754,7 +756,7 @@
           <div class="image-inner">
             <div class="image-intro">
               <div class="monogram" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill="currentColor" fill-rule="evenodd" d="M12,50 A34,34 0 1,0 80,50 A34,34 0 1,0 12,50 Z M36,38 A27,27 0 1,0 90,38 A27,27 0 1,0 36,38 Z"/><polygon fill="currentColor" points="67,24 69.5,31.5 77.5,31.7 71.2,36.6 73.4,44.2 67,39.6 60.6,44.2 62.8,36.6 56.5,31.7 64.5,31.5"/></svg></div>
-              <h2>Tasveer Banayein</h2>
+              <h2>Tasveer Banayein <span class="h2-sub">(Text to Image)</span></h2>
               <p class="intro-line">Created by Rao Tarique Nazar — your AI assistant.</p>
               <div class="can-do">
                 <p>Jo main aap ke liye kar sakta hoon:</p>
@@ -778,7 +780,7 @@
               </div>
               <input type="file" id="picCamInput" accept="image/*" capture="environment" hidden />
               <input type="file" id="picGalInput" accept="image/*" hidden />
-              <label class="field-label" for="imagePrompt">Tasveer ki tafseel likhein</label>
+              <label class="field-label" for="imagePrompt">Tasveer ki tafseel likhein (Prompt)</label>
               <textarea id="imagePrompt" rows="3" placeholder="Misal: Paharon ke darmiyan subah ke waqt ek chhota sa gaon, halki dhund aur suraj ki pehli kirnein…"></textarea>
               <div class="image-examples">
                 <button class="chip image-example" type="button">Barish mein bheegi hui purani gali, shaam ki roshni</button>
@@ -807,7 +809,7 @@
                 </div>
               </div>
               <div class="error-box" id="imageError" role="alert"></div>
-              <button class="primary-btn" id="generateImageBtn" type="button">Tasveer Banayein</button>
+              <button class="primary-btn" id="generateImageBtn" type="button">Tasveer Banayein (Text to Image)</button>
               <div class="image-result" id="imageResult"></div>
               <p class="image-note">Tasveer yahin banti hai aur save nahi hoti — pasand aaye to download kar lein.</p>
             </section>
@@ -1574,7 +1576,7 @@
           }).then(function () {
             imageBusy = false;
             generateImageBtn.disabled = false;
-            generateImageBtn.textContent = "Tasveer Banayein";
+            generateImageBtn.textContent = "Tasveer Banayein (Text to Image)";
             setStatus("Tayyar hai — tasveer ki tafseel likhein", true);
           });
         });
