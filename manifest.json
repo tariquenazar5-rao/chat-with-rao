@@ -1,0 +1,26 @@
+{
+ "name": "Chat With Rao",
+ "short_name": "Chat With Rao",
+ "description": "Chat With Rao — AI assistant by Rao Tarique Nazar",
+ "lang": "ur",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "orientation": "portrait",
+ "theme_color": "#10264d",
+ "background_color": "#10264d",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
