@@ -4,7 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#10264d" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Chat With Rao" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="icon" type="image/png" href="icon-192.png" />
     <title>Chat With Rao</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1767,5 +1774,30 @@
       nameInput.addEventListener("keydown", function (e) { if (e.key === "Enter") phoneInput.focus(); });
     })();
   </script>
+
+<!-- PWA install -->
+<div id="pwaInstall" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#10264d;color:#fff;border:2px solid #c99a2e;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:system-ui,Arial,sans-serif;direction:ltr;text-align:left">
+  <div style="display:flex;align-items:center;gap:10px">
+    <img src="icon-192.png" alt="" style="width:44px;height:44px;border-radius:10px">
+    <div style="flex:1;font-size:15px;line-height:1.4"><b>Chat With Rao</b><br><span id="pwaInstallText">Mobile par asal app ki tarah install karein — home screen par icon ban jayega.</span></div>
+    <button id="pwaInstallBtn" style="background:#c99a2e;color:#10264d;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer">App Install Karein</button>
+    <button id="pwaInstallClose" aria-label="Band karein" style="background:transparent;color:#fff;border:0;font-size:20px;cursor:pointer">✕</button>
+  </div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('pwaInstall'),btn=document.getElementById('pwaInstallBtn'),
+      txt=document.getElementById('pwaInstallText'),close=document.getElementById('pwaInstallClose'),deferred=null;
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+  if(standalone||sessionStorage.getItem('pwaInstallDismissed'))return;
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;box.style.display='block';});
+  if(isIOS){txt.textContent='iPhone par: Safari mein neeche Share button dabayein, phir "Add to Home Screen" chunein — icon ban jayega.';btn.style.display='none';box.style.display='block';}
+  btn.addEventListener('click',function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;box.style.display='none';});});
+  close.addEventListener('click',function(){box.style.display='none';sessionStorage.setItem('pwaInstallDismissed','1');});
+  window.addEventListener('appinstalled',function(){box.style.display='none';});
+})();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
 </body>
 </html>
